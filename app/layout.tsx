@@ -35,6 +35,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main className="av-main">{children}</main>
         <footer
           style={{
+            position: "relative",
+            zIndex: 2,
             borderTop: "1px solid var(--line)",
             padding: "20px 32px",
             textAlign: "center",

@@ -82,16 +82,16 @@ export type SessionUser = {
 
 ## Acceptance criteria
 
-- [ ] `npm run build` compila sin errores de TypeScript ni de lint.
-- [ ] `/` muestra el grid de 8 juegos, el buscador filtra por título y los chips filtran por categoría.
-- [ ] `/games/[id]` muestra la ficha correcta para cada uno de los 8 `id` de `GAMES` y un leaderboard de 10 filas.
-- [ ] `/games/[id]/play` muestra el HUD y la arena CRT sin ningún valor que cambie solo (sin `setInterval`/lógica de juego); el botón FIN abre el modal de fin de juego.
-- [ ] Guardar puntuación desde el modal persiste una entrada en `localStorage.av_scores` y lo refleja un toast "PUNTUACIÓN GUARDADA".
-- [ ] `/login` permite loguear con cualquier usuario/contraseña (mock), guarda `av_user` en `localStorage` y redirige a `/`; "JUGAR COMO INVITADO" también redirige sin loguear.
-- [ ] Tras loguear, el Nav muestra el nombre de usuario y un botón de salir que limpia `av_user`.
-- [ ] `/hall-of-fame` muestra podio + tabla por cada juego seleccionado en los tabs, y la fila "tu mejor marca" solo aparece con sesión activa.
-- [ ] El menú móvil (hamburguesa) abre/cierra el panel lateral en viewport angosto.
-- [ ] La apariencia visual (colores, tipografías, efectos neón/CRT) coincide con `references/templates/` al recorrer las 5 pantallas.
+- [x] `npm run build` compila sin errores de TypeScript ni de lint.
+- [x] `/` muestra el grid de 8 juegos, el buscador filtra por título y los chips filtran por categoría.
+- [x] `/games/[id]` muestra la ficha correcta para cada uno de los 8 `id` de `GAMES` y un leaderboard de 10 filas.
+- [x] `/games/[id]/play` muestra el HUD y la arena CRT sin ningún valor que cambie solo (sin `setInterval`/lógica de juego); el botón FIN abre el modal de fin de juego.
+- [x] Guardar puntuación desde el modal persiste una entrada en `localStorage.av_scores` y lo refleja un toast "PUNTUACIÓN GUARDADA".
+- [x] `/login` permite loguear con cualquier usuario/contraseña (mock), guarda `av_user` en `localStorage` y redirige a `/`; "JUGAR COMO INVITADO" también redirige sin loguear.
+- [x] Tras loguear, el Nav muestra el nombre de usuario y un botón de salir que limpia `av_user`.
+- [x] `/hall-of-fame` muestra podio + tabla por cada juego seleccionado en los tabs, y la fila "tu mejor marca" solo aparece con sesión activa.
+- [x] El menú móvil (hamburguesa) abre/cierra el panel lateral en viewport angosto.
+- [x] La apariencia visual (colores, tipografías, efectos neón/CRT) coincide con `references/templates/` al recorrer las 5 pantallas.
 
 ## Decisions taken and discarded
 
