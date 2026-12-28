@@ -1,6 +1,6 @@
 # 01 — UI MVP Screens
 
-**State:** Aprobado
+**State:** Implemented
 **Depends on:** —
 **Date:** 2026-11-05
 
