@@ -11,8 +11,7 @@ export default function Nav() {
   const [open, setOpen] = useState(false);
   const user = useSessionUser();
 
-  const isActive = (base: string) =>
-    base === "/" ? pathname === "/" || pathname.startsWith("/games/") : pathname.startsWith(base);
+  const isActive = (base: string) => (base === "/" ? pathname === "/" : pathname.startsWith(base));
 
   const close = () => setOpen(false);
 
@@ -32,6 +31,9 @@ export default function Nav() {
         </Link>
         <div className="links">
           <Link href="/" className={isActive("/") ? "active" : ""}>
+            Inicio
+          </Link>
+          <Link href="/games" className={isActive("/games") ? "active" : ""}>
             Biblioteca
           </Link>
           <Link href="/hall-of-fame" className={isActive("/hall-of-fame") ? "active" : ""}>
@@ -63,6 +65,9 @@ export default function Nav() {
           MENÚ
         </div>
         <Link href="/" className={isActive("/") ? "active" : ""} onClick={close}>
+          Inicio
+        </Link>
+        <Link href="/games" className={isActive("/games") ? "active" : ""} onClick={close}>
           Biblioteca
         </Link>
         <Link href="/hall-of-fame" className={isActive("/hall-of-fame") ? "active" : ""} onClick={close}>
