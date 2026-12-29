@@ -14,6 +14,16 @@
 /coverage
 /test-results/
 /playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+# capturas base de toHaveScreenshot: se generan localmente
+/tests/e2e/**/*-snapshots/
+# Playwright MCP: logs, snapshots y capturas sueltas
+/.playwright-mcp/
+/tests/e2e/**/*.png
+/tests/e2e/**/*.jpeg
+*.log
 # evidencia local antigua (SPEC 01)
 /tests/e2e/homepage-visual-parity/
 
