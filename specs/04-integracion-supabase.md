@@ -1,6 +1,6 @@
 # 04 — Integración base con Supabase
 
-**State:** Approved
+**State:** Implemented
 **Depends on:** —
 **Date:** 2026-12-29
 
@@ -60,13 +60,13 @@ Antes de escribir código, leer en `node_modules/next/dist/docs/` las guías de 
 
 ## Acceptance criteria
 
-- [ ] `package.json` incluye `@supabase/supabase-js` y `@supabase/ssr` en `dependencies`.
-- [ ] Existen `lib/supabase/client.ts` y `lib/supabase/server.ts`, cada uno exporta `createClient`.
-- [ ] `.env.example` lista las dos variables nuevas sin valores.
-- [ ] `GET <URL>/auth/v1/settings` con los valores de `.env.local` responde 200.
-- [ ] `npm run build` y `npm run lint` terminan sin errores.
-- [ ] `npm run test:e2e` pasa sin regenerar capturas.
-- [ ] Ningún archivo versionado contiene la contraseña de la base de datos ni una secret key.
+- [x] `package.json` incluye `@supabase/supabase-js` y `@supabase/ssr` en `dependencies`.
+- [x] Existen `lib/supabase/client.ts` y `lib/supabase/server.ts`, cada uno exporta `createClient`.
+- [x] `.env.example` lista las dos variables nuevas sin valores.
+- [x] `GET <URL>/auth/v1/settings` con los valores de `.env.local` responde 200.
+- [x] `npm run build` y `npm run lint` terminan sin errores.
+- [x] `npm run test:e2e` pasa sin regenerar capturas.
+- [x] Ningún archivo versionado contiene la contraseña de la base de datos ni una secret key.
 
 ## Decisions taken and discarded
 
