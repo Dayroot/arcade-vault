@@ -1,3 +1,3 @@
 export const Demo = () => {
-  return <div>Dallan Caceres</div>;
+  return <div>Arcade Vault</div>;
 };
