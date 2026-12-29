@@ -1,6 +1,6 @@
 # 03 — "Acerca de" y formulario de contacto
 
-**State:** Approved
+**State:** Implemented
 **Depends on:** SPEC 01, SPEC 02
 **Date:** 2026-12-28
 
@@ -71,19 +71,19 @@ Antes de escribir código Next.js, leer en `node_modules/next/dist/docs/` las gu
 
 ## Acceptance criteria
 
-- [ ] `npm run build` y `npm run lint` terminan sin errores.
-- [ ] `/about` muestra hero, tres destacados, divisor y contacto en el orden de la plantilla.
-- [ ] "Acerca de" aparece después de "Salón de la Fama" en el Nav y el menú móvil, activo solo en `/about`.
-- [ ] Un envío con un campo vacío o un correo mal formado sacude el formulario, muestra el motivo y no envía.
-- [ ] Sin `RESEND_API_KEY`, un envío válido muestra el error y conserva lo escrito.
-- [ ] Con el honeypot lleno, la acción responde éxito y no llama a Resend.
-- [ ] Mientras envía, el botón está deshabilitado.
-- [ ] Un envío real llega a `CONTACT_TO_EMAIL` con nombre, correo y mensaje, y "Responder" apunta al visitante.
-- [ ] La terminal de éxito aparece solo cuando Resend responde 2xx (o cae en el honeypot) y muestra el nombre en mayúsculas.
-- [ ] La API key no aparece en el bundle del cliente (`grep` en `.next/static` sin resultados) ni en git.
-- [ ] En 390 px de ancho `/about` no tiene scroll horizontal.
-- [ ] `npm run test:e2e` pasa dos veces seguidas, en escritorio y móvil, sin enviar correos.
-- [ ] El usuario aprobó la comparación lado a lado contra la plantilla antes de fijar la baseline.
+- [x] `npm run build` y `npm run lint` terminan sin errores.
+- [x] `/about` muestra hero, tres destacados, divisor y contacto en el orden de la plantilla.
+- [x] "Acerca de" aparece después de "Salón de la Fama" en el Nav y el menú móvil, activo solo en `/about`.
+- [x] Un envío con un campo vacío o un correo mal formado sacude el formulario, muestra el motivo y no envía.
+- [x] Sin `RESEND_API_KEY`, un envío válido muestra el error y conserva lo escrito.
+- [x] Con el honeypot lleno, la acción responde éxito y no llama a Resend.
+- [x] Mientras envía, el botón está deshabilitado.
+- [x] Un envío real llega a `CONTACT_TO_EMAIL` con nombre, correo y mensaje, y "Responder" apunta al visitante.
+- [x] La terminal de éxito aparece solo cuando Resend responde 2xx (o cae en el honeypot) y muestra el nombre en mayúsculas.
+- [x] La API key no aparece en el bundle del cliente (`grep` en `.next/static` sin resultados) ni en git.
+- [x] En 390 px de ancho `/about` no tiene scroll horizontal.
+- [x] `npm run test:e2e` pasa dos veces seguidas, en escritorio y móvil, sin enviar correos.
+- [x] El usuario aprobó la comparación lado a lado contra la plantilla antes de fijar la baseline.
 
 ## Decisions taken and discarded
 

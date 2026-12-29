@@ -14,5 +14,7 @@ export default defineConfig({
     command: `(npm run build || npm run build) && npm run start -- -p ${port}`,
     url: `http://localhost:${port}`,
     timeout: 180_000,
+    // Key vacía: las pruebas nunca envían correos (gana sobre .env.local).
+    env: { RESEND_API_KEY: "", CONTACT_TO_EMAIL: "" },
   },
 });
