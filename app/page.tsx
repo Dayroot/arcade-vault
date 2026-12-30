@@ -74,7 +74,7 @@ function Stat({ n, unit, sub }: { n: string; unit: string; sub: string }) {
 
 async function GameCount() {
   const games = await getGames();
-  return <Stat n={String(games.length)} unit="JUEGOS" sub="Y CONTANDO" />;
+  return <Stat n={String(games.length)} unit={games.length === 1 ? "JUEGO" : "JUEGOS"} sub="Y CONTANDO" />;
 }
 
 async function RecentScores() {

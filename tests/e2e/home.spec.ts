@@ -23,7 +23,7 @@ test("sin scroll horizontal", async ({ page }) => {
 
 test("el stat de juegos usa el tamaño del catálogo", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".stat-n").first()).toHaveText("9");
+  await expect(page.locator(".stat-n").first()).toHaveText("1");
 });
 
 const destinations: [string, string][] = [
@@ -33,7 +33,7 @@ const destinations: [string, string][] = [
   ["VER SALÓN →", "/hall-of-fame"],
   ["EMPEZAR GRATIS →", "/login"],
   ["INSERTAR MONEDA →", "/games"],
-  ["BLOQUE BUSTER", "/games/bloque-buster"],
+  ["ASTEROIDES", "/games/asteroides"],
 ];
 
 for (const [name, path] of destinations) {
@@ -63,7 +63,7 @@ for (const [name, path] of tabs) {
 }
 
 test("Biblioteca sigue activa en el detalle y el reproductor", async ({ page }) => {
-  for (const path of ["/games/caida", "/games/caida/play"]) {
+  for (const path of ["/games/asteroides", "/games/asteroides/play"]) {
     await page.goto(path);
     await expect(page.locator(".av-nav .links a.active")).toHaveText("Biblioteca");
   }

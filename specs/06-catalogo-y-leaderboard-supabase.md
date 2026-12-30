@@ -6,6 +6,8 @@
 
 **Objective:** Guardar el catálogo de juegos y las puntuaciones en Supabase, y mostrarlos con un ranking global, un ranking por juego y una página que lista el catálogo.
 
+**Cambio posterior (2026-12-29):** el catálogo conserva solo los juegos implementados (hoy, `asteroides`). La migración `20261230043523_keep_only_playable_games.sql` borra los otros 8. Donde esta spec dice «9 juegos», describe la siembra inicial.
+
 ## Scope
 
 **Incluido:**
