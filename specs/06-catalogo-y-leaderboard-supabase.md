@@ -1,6 +1,6 @@
 # 06 — Catálogo y leaderboard en Supabase
 
-**State:** Approved
+**State:** Implemented
 **Depends on:** 01, 04, 05
 **Date:** 2026-12-29
 
@@ -134,23 +134,23 @@ Antes de escribir código, leer en `node_modules/next/dist/docs/` las guías de 
 
 ## Acceptance criteria
 
-- [ ] `games` tiene 9 filas y solo `asteroides` tiene `playable = true`.
-- [ ] Cambiar un título en la tabla `games` se ve en la aplicación al recargar, sin recompilar.
-- [ ] Con la clave publishable, `update` y `delete` sobre `games` y `scores` no modifican filas.
-- [ ] Con la clave publishable, insertar en `games` falla.
-- [ ] Insertar una puntuación de un juego no jugable, negativa, mayor que 10000000 o sin nombre falla.
-- [ ] `/games/list` lista los 9 juegos con las columnas definidas y se llega desde `/games`.
-- [ ] Sin sesión, terminar Asteroides pide nombre y guarda una fila en `scores`.
-- [ ] Con sesión, terminar Asteroides no pide nombre y guarda el del usuario.
-- [ ] Sin conexión al guardar, el modal muestra el error y permite reintentar.
-- [ ] La puntuación guardada aparece en la ficha, el salón de la fama y el home.
-- [ ] Un jugador con dos puntuaciones en un juego aparece una sola vez, con la mayor.
-- [ ] La pestaña `GLOBAL` muestra la suma del mejor score de cada juego por jugador.
-- [ ] Un juego sin puntuaciones muestra «SÉ EL PRIMERO», `—` y `0`.
-- [ ] `grep -rE "GAMES|seededScores|RECENT_SCORES|TOP_TODAY|av_scores" app components lib` no devuelve resultados.
-- [ ] En 390 px no hay scroll horizontal en `/games/list` ni en `/hall-of-fame`.
-- [ ] Ejecutar `npm run test:e2e` no crea filas en `scores`.
-- [ ] `npm run build`, `npm run lint` y `npm run test:e2e` terminan sin errores.
+- [x] `games` tiene 9 filas y solo `asteroides` tiene `playable = true`.
+- [x] Cambiar un título en la tabla `games` se ve en la aplicación al recargar, sin recompilar.
+- [x] Con la clave publishable, `update` y `delete` sobre `games` y `scores` no modifican filas.
+- [x] Con la clave publishable, insertar en `games` falla.
+- [x] Insertar una puntuación de un juego no jugable, negativa, mayor que 10000000 o sin nombre falla.
+- [x] `/games/list` lista los 9 juegos con las columnas definidas y se llega desde `/games`.
+- [x] Sin sesión, terminar Asteroides pide nombre y guarda una fila en `scores`.
+- [x] Con sesión, terminar Asteroides no pide nombre y guarda el del usuario.
+- [x] Sin conexión al guardar, el modal muestra el error y permite reintentar.
+- [x] La puntuación guardada aparece en la ficha, el salón de la fama y el home.
+- [x] Un jugador con dos puntuaciones en un juego aparece una sola vez, con la mayor.
+- [x] La pestaña `GLOBAL` muestra la suma del mejor score de cada juego por jugador.
+- [x] Un juego sin puntuaciones muestra «SÉ EL PRIMERO», `—` y `0`.
+- [x] `grep -rE "GAMES|seededScores|RECENT_SCORES|TOP_TODAY|av_scores" app components lib` no devuelve resultados.
+- [x] En 390 px no hay scroll horizontal en `/games/list` ni en `/hall-of-fame`.
+- [x] Ejecutar `npm run test:e2e` no crea filas en `scores`.
+- [x] `npm run build`, `npm run lint` y `npm run test:e2e` terminan sin errores.
 
 ## Decisions taken and discarded
 

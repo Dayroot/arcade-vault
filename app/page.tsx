@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { FeatureIcon, FloatingSilhouettes } from "@/components/HomeArt";
 import Reveal from "@/components/Reveal";
-import { GAMES, RECENT_SCORES, TOP_TODAY } from "@/lib/data";
+import { Suspense } from "react";
+import EmptyScores from "@/components/EmptyScores";
+import { formatAgo, formatScore } from "@/lib/data";
+import { getGames, getRecentScores, getTopToday } from "@/lib/queries";
 
 const FEATURES = [
   { icon: "GAMEPAD", title: "JUEGOS CLÁSICOS", desc: "Arkanoid, Tetris, Snake y muchos más. Los mejores arcades de todos los tiempos en un solo lugar.", color: "cyan" },
@@ -11,7 +14,6 @@ const FEATURES = [
 ] as const;
 
 const STATS = [
-  { n: String(GAMES.length), unit: "JUEGOS", sub: "Y CONTANDO" },
   { n: "MILES", unit: "DE PARTIDAS", sub: "JUGADAS CADA DÍA" },
   { n: "GLOBAL", unit: "RANKING", sub: "COMPITE CON EL MUNDO" },
 ];
@@ -37,6 +39,76 @@ function SectionHead({ kicker, color, title }: { kicker: string; color: string; 
       <div className={`kicker pixel neon-${color}`}>{`// ${kicker}`}</div>
       <h2 className="section-title">{title}</h2>
       <div className="section-rule"></div>
+    </div>
+  );
+}
+
+async function MiniRail() {
+  const games = await getGames();
+  return (
+    <div className="mini-rail">
+      {games.slice(0, 6).map((g) => (
+        <Link key={g.id} href={`/games/${g.id}`} className="mini-card">
+          <div className="mini-cover">
+            <div className={`cover-bg ${g.cover}`}></div>
+          </div>
+          <div className="mini-meta">
+            <div className="mini-title">{g.title}</div>
+            <div className="mini-cat">{g.cat}</div>
+          </div>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+function Stat({ n, unit, sub }: { n: string; unit: string; sub: string }) {
+  return (
+    <div className="stat-block">
+      <div className="stat-n neon-yellow">{n}</div>
+      <div className="stat-u pixel">{unit}</div>
+      <div className="stat-s">{sub}</div>
+    </div>
+  );
+}
+
+async function GameCount() {
+  const games = await getGames();
+  return <Stat n={String(games.length)} unit="JUEGOS" sub="Y CONTANDO" />;
+}
+
+async function RecentScores() {
+  const rows = await getRecentScores();
+  if (rows.length === 0) return <EmptyScores />;
+  return (
+    <div className="ticker">
+      {rows.map((r, i) => (
+        <div key={r.id} className="tick-row" style={{ animationDelay: `${i * 60}ms` }}>
+          <span className={`tk-p neon-${r.games.color}`}>{r.player}</span>
+          <span className="tk-mid">▸ {r.games.title}</span>
+          <span className="tk-s">+{formatScore(r.score)}</span>
+          <span className="tk-t">{formatAgo(r.created_at)}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+async function TopToday() {
+  const rows = await getTopToday();
+  if (rows.length === 0) return <EmptyScores />;
+  return (
+    <div className="top-list">
+      {rows.map((r, i) => (
+        <div key={r.player} className={`top-row${i < 3 ? ` top${i + 1}` : ""}`}>
+          <span className="tp-rk">#{String(i + 1).padStart(2, "0")}</span>
+          <span className="tp-bar">
+            <span className="tp-fill" style={{ width: `${rows[0].score ? (r.score / rows[0].score) * 100 : 0}%` }}></span>
+          </span>
+          <span className="tp-p">{r.player}</span>
+          <span className="tp-s">{formatScore(r.score)}</span>
+        </div>
+      ))}
     </div>
   );
 }
@@ -86,19 +158,9 @@ export default function Home() {
 
       <Reveal className="home-section">
         <SectionHead kicker="02" color="cyan" title="JUEGOS DISPONIBLES AHORA" />
-        <div className="mini-rail">
-          {GAMES.slice(0, 6).map((g) => (
-            <Link key={g.id} href={`/games/${g.id}`} className="mini-card">
-              <div className="mini-cover">
-                <div className={`cover-bg ${g.cover}`}></div>
-              </div>
-              <div className="mini-meta">
-                <div className="mini-title">{g.title}</div>
-                <div className="mini-cat">{g.cat}</div>
-              </div>
-            </Link>
-          ))}
-        </div>
+        <Suspense fallback={<p className="loading">Cargando juegos…</p>}>
+          <MiniRail />
+        </Suspense>
         <div style={{ textAlign: "center", marginTop: 24 }}>
           <Link href="/games" className="btn lg">VER TODOS LOS JUEGOS →</Link>
         </div>
@@ -106,12 +168,11 @@ export default function Home() {
 
       <Reveal className="home-stats">
         <div className="stats-inner">
+          <Suspense fallback={<Stat n="…" unit="JUEGOS" sub="Y CONTANDO" />}>
+            <GameCount />
+          </Suspense>
           {STATS.map((s) => (
-            <div key={s.unit} className="stat-block">
-              <div className="stat-n neon-yellow">{s.n}</div>
-              <div className="stat-u pixel">{s.unit}</div>
-              <div className="stat-s">{s.sub}</div>
-            </div>
+            <Stat key={s.unit} {...s} />
           ))}
         </div>
       </Reveal>
@@ -123,16 +184,9 @@ export default function Home() {
             <div className="ac-head">
               <div className="ac-title pixel">▸ ÚLTIMAS PUNTUACIONES</div>
             </div>
-            <div className="ticker">
-              {RECENT_SCORES.map((r, i) => (
-                <div key={r.player} className="tick-row" style={{ animationDelay: `${i * 60}ms` }}>
-                  <span className={`tk-p neon-${r.color}`}>{r.player}</span>
-                  <span className="tk-mid">▸ {r.game}</span>
-                  <span className="tk-s">+{r.score.toLocaleString("es-ES")}</span>
-                  <span className="tk-t">{r.ago}</span>
-                </div>
-              ))}
-            </div>
+            <Suspense fallback={<p className="loading">Cargando puntuaciones…</p>}>
+              <RecentScores />
+            </Suspense>
           </div>
 
           <div className="activity-card">
@@ -140,18 +194,9 @@ export default function Home() {
               <div className="ac-title pixel neon-magenta">▸ TOP JUGADORES · HOY</div>
               <Link href="/hall-of-fame" className="lb-link">VER SALÓN →</Link>
             </div>
-            <div className="top-list">
-              {TOP_TODAY.map((r, i) => (
-                <div key={r.player} className={`top-row${i < 3 ? ` top${i + 1}` : ""}`}>
-                  <span className="tp-rk">#{String(i + 1).padStart(2, "0")}</span>
-                  <span className="tp-bar">
-                    <span className="tp-fill" style={{ width: `${100 - i * 16}%` }}></span>
-                  </span>
-                  <span className="tp-p">{r.player}</span>
-                  <span className="tp-s">{r.score.toLocaleString("es-ES")}</span>
-                </div>
-              ))}
-            </div>
+            <Suspense fallback={<p className="loading">Cargando ranking…</p>}>
+              <TopToday />
+            </Suspense>
           </div>
         </div>
       </Reveal>

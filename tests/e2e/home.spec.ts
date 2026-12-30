@@ -5,7 +5,14 @@ test("captura visual del home", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
-  await expect(page).toHaveScreenshot("home.png", { fullPage: true, animations: "disabled" });
+  // Datos vivos: alto fijo (la altura de página no depende de ellos) y enmascarados.
+  await expect(page.locator(".loading")).toHaveCount(0);
+  await page.addStyleTag({ content: ".activity-card { height: 420px; overflow: hidden; }" });
+  await expect(page).toHaveScreenshot("home.png", {
+    fullPage: true,
+    animations: "disabled",
+    mask: [page.locator(".activity-card")],
+  });
 });
 
 test("sin scroll horizontal", async ({ page }) => {

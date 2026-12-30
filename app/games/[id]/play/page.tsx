@@ -1,15 +1,20 @@
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import GamePlayer from "@/components/GamePlayer";
-import { GAMES } from "@/lib/data";
+import { getGame } from "@/lib/queries";
 
-export function generateStaticParams() {
-  return GAMES.map((g) => ({ id: g.id }));
+export default function GamePlayerPage({ params }: PageProps<"/games/[id]/play">) {
+  return (
+    <Suspense fallback={<p className="loading">Cargando juego…</p>}>
+      <Player params={params} />
+    </Suspense>
+  );
 }
 
-export default async function GamePlayerPage({ params }: { params: Promise<{ id: string }> }) {
+async function Player({ params }: Pick<PageProps<"/games/[id]/play">, "params">) {
   const { id } = await params;
-  const exists = GAMES.some((g) => g.id === id);
-  if (!exists) notFound();
+  const game = await getGame(id);
+  if (!game) notFound();
 
-  return <GamePlayer id={id} />;
+  return <GamePlayer game={game} />;
 }

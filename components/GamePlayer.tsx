@@ -3,25 +3,28 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import AsteroidsCanvas, { type AsteroidsEngine } from "@/components/AsteroidsCanvas";
-import { GAMES } from "@/lib/data";
+import { normalizePlayer, type Game } from "@/lib/data";
 import type { AsteroidsState } from "@/lib/games/asteroids";
+import { createClient } from "@/lib/supabase/client";
 import { useSessionUser } from "@/lib/useSessionUser";
 
 const SCORE = 0;
 const LIVES = 3;
 const LEVEL = 1;
 
-export default function GamePlayer({ id }: { id: string }) {
+export default function GamePlayer({ game }: { game: Game }) {
   const router = useRouter();
-  const game = GAMES.find((g) => g.id === id)!;
   const sessionUser = useSessionUser();
 
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
-  const [name, setName] = useState(sessionUser?.name ?? "INVITADO");
-  const [saved, setSaved] = useState(false);
+  const [typedName, setTypedName] = useState("");
+  const [save, setSave] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  // Cambia al reiniciar o salir: una respuesta tardía no marca la partida siguiente.
+  const runRef = useRef(0);
+  const name = normalizePlayer(sessionUser?.name ?? typedName);
 
-  const isAsteroids = id === "asteroides";
+  const isAsteroids = game.id === "asteroides";
   const engineRef = useRef<AsteroidsEngine>(null);
   const [engineState, setEngineState] = useState<AsteroidsState | null>(null);
   const score = isAsteroids ? (engineState?.score ?? 0) : SCORE;
@@ -30,10 +33,12 @@ export default function GamePlayer({ id }: { id: string }) {
   // Con cacheComponents la ruta se oculta sin desmontarse: la partida no debe sobrevivir.
   useLayoutEffect(() => {
     if (!isAsteroids) return;
+    const run = runRef;
     return () => {
+      run.current++;
       setEngineState(null);
       setPaused(false);
-      setSaved(false);
+      setSave("idle");
     };
   }, [isAsteroids]);
 
@@ -52,18 +57,15 @@ export default function GamePlayer({ id }: { id: string }) {
     engineRef.current?.restart();
     setPaused(false);
     setOver(false);
-    setSaved(false);
+    runRef.current++;
+    setSave("idle");
   };
 
-  const handleSave = () => {
-    try {
-      const all = JSON.parse(localStorage.getItem("av_scores") || "[]");
-      all.push({ game: game.id, score, name, at: Date.now() });
-      localStorage.setItem("av_scores", JSON.stringify(all));
-    } catch {
-      // localStorage no disponible
-    }
-    setSaved(true);
+  const handleSave = async () => {
+    const run = runRef.current;
+    setSave("saving");
+    const { error } = await createClient().from("scores").insert({ game_id: game.id, player: name, score });
+    if (run === runRef.current) setSave(error ? "error" : "saved");
   };
 
   return (
@@ -73,7 +75,7 @@ export default function GamePlayer({ id }: { id: string }) {
           <div className="hud-stat">
             <div className="l">Jugador</div>
             <div className="v" style={{ color: "var(--ink)" }}>
-              {name}
+              {name || "INVITADO"}
             </div>
           </div>
           {!isAsteroids && (
@@ -145,20 +147,33 @@ export default function GamePlayer({ id }: { id: string }) {
             <h2>FIN DEL JUEGO</h2>
             <div className="final-label">PUNTUACIÓN FINAL</div>
             <div className="final">{score.toLocaleString("es-ES")}</div>
-            {!saved ? (
-              <div className="input-row">
-                <input
-                  value={name}
-                  onChange={(e) => setName(e.target.value.toUpperCase().slice(0, 10))}
-                  placeholder="TUS INICIALES"
-                />
-                <button className="btn yellow" onClick={handleSave}>
-                  GUARDAR PUNTUACIÓN
-                </button>
-              </div>
-            ) : (
-              <div className="toast-saved">▸ PUNTUACIÓN GUARDADA_</div>
-            )}
+            {game.playable &&
+              (save === "saved" ? (
+                <div className="toast-saved" role="status">▸ PUNTUACIÓN GUARDADA_</div>
+              ) : (
+                <>
+                  <div className="input-row">
+                    {sessionUser ? (
+                      <div className="player-name pixel">{name}</div>
+                    ) : (
+                      <input
+                        value={typedName}
+                        onChange={(e) => setTypedName(e.target.value.toUpperCase().slice(0, 10))}
+                        placeholder="TUS INICIALES"
+                        aria-label="Tus iniciales"
+                      />
+                    )}
+                    <button className="btn yellow" onClick={handleSave} disabled={!name || save === "saving"}>
+                      {save === "saving" ? "GUARDANDO…" : "GUARDAR PUNTUACIÓN"}
+                    </button>
+                  </div>
+                  {save === "error" && (
+                    <p className="save-error" role="alert">
+                      No se pudo guardar. Revisa tu conexión y vuelve a intentarlo.
+                    </p>
+                  )}
+                </>
+              ))}
             <div className="actions">
               <button className="btn" onClick={restart}>
                 JUGAR DE NUEVO

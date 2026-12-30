@@ -1,17 +1,22 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { GAMES, seededScores } from "@/lib/data";
+import { Suspense } from "react";
+import EmptyScores from "@/components/EmptyScores";
+import { formatDate, formatScore } from "@/lib/data";
+import { getGame, getGameLeaderboard } from "@/lib/queries";
 
-export function generateStaticParams() {
-  return GAMES.map((g) => ({ id: g.id }));
+export default function GameDetailPage({ params }: PageProps<"/games/[id]">) {
+  return (
+    <Suspense fallback={<p className="loading">Cargando ficha…</p>}>
+      <GameDetail params={params} />
+    </Suspense>
+  );
 }
 
-export default async function GameDetailPage({ params }: { params: Promise<{ id: string }> }) {
+async function GameDetail({ params }: Pick<PageProps<"/games/[id]">, "params">) {
   const { id } = await params;
-  const game = GAMES.find((g) => g.id === id);
+  const [game, scores] = await Promise.all([getGame(id), getGameLeaderboard(id, 10)]);
   if (!game) notFound();
-
-  const scores = seededScores(id.length * 17 + 3, 10);
 
   return (
     <div className="av-detail fade-in">
@@ -31,12 +36,12 @@ export default async function GameDetailPage({ params }: { params: Promise<{ id:
           <div className="stat-strip">
             <div>
               <div className="l">Partidas</div>
-              <div className="v">{game.plays}</div>
+              <div className="v">{formatScore(game.plays)}</div>
             </div>
             <div>
               <div className="l">Mejor global</div>
               <div className="v" style={{ color: "var(--magenta)", textShadow: "0 0 6px rgba(255,0,110,0.5)" }}>
-                {game.best.toLocaleString("es-ES")}
+                {formatScore(game.best)}
               </div>
             </div>
             <div>
@@ -61,15 +66,18 @@ export default async function GameDetailPage({ params }: { params: Promise<{ id:
         <div className="leaderboard">
           <h3>MEJORES PUNTUACIONES</h3>
           {scores.map((r, i) => (
-            <div key={r.rank} className={"lb-row" + (i === 0 ? " top1" : i === 1 ? " top2" : i === 2 ? " top3" : "")}>
-              <div className="rk">#{String(r.rank).padStart(2, "0")}</div>
+            <div key={r.player} className={"lb-row" + (i < 3 ? ` top${i + 1}` : "")}>
+              <div className="rk">#{String(i + 1).padStart(2, "0")}</div>
               <div className="pl">
-                {r.name}
-                <div style={{ fontSize: 10, color: "var(--ink-faint)", letterSpacing: "0.1em" }}>{r.date}</div>
+                {r.player}
+                <div style={{ fontSize: 10, color: "var(--ink-faint)", letterSpacing: "0.1em" }}>
+                  {formatDate(r.created_at)}
+                </div>
               </div>
-              <div className="sc">{r.score.toLocaleString("es-ES")}</div>
+              <div className="sc">{formatScore(r.score)}</div>
             </div>
           ))}
+          {scores.length === 0 && <EmptyScores />}
         </div>
       </aside>
     </div>
