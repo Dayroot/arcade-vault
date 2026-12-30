@@ -1,6 +1,6 @@
 # 05 — Juego Asteroides
 
-**State:** Draft
+**State:** Approved
 **Depends on:** 01
 **Date:** 2026-12-29
 
@@ -45,10 +45,17 @@ Entrada nueva al final de `GAMES` en `lib/data.ts` (el tipo `Game` no cambia):
 Contrato del motor, en `lib/games/asteroids.ts`:
 
 ```ts
+export type AsteroidsState = {
+  score: number;
+  lives: number;
+  level: number;
+  status: "playing" | "dead" | "gameover";
+};
+
 export function createAsteroids(
   canvas: HTMLCanvasElement,
   callbacks: {
-    onGameOver: (score: number) => void; // una vez por partida
+    onStateChange: (state: AsteroidsState) => void; // al iniciar y cada vez que cambia un valor
   },
 ): {
   setPaused: (paused: boolean) => void;
@@ -58,7 +65,7 @@ export function createAsteroids(
 };
 ```
 
-El estado del juego vive dentro del motor (sin variables a nivel de módulo). React solo recibe la puntuación final.
+El motor conserva toda la funcionalidad y es el dueño del estado (sin variables a nivel de módulo). Con `onStateChange`, React mantiene una copia actualizada de lo que ocurre en la partida: la usa para abrir el modal con la puntuación final y queda disponible para la plataforma, sin dibujar otra vez lo que ya muestra el canvas.
 
 Colores: nave `--cyan`, asteroides `--magenta`, balas y power-up `--yellow`, llama naranja, partículas y texto del canvas en blanco (el temporizador 3x en `--yellow`).
 
@@ -72,7 +79,7 @@ Antes de escribir código, leer en `node_modules/next/dist/docs/` las guías de 
    - Al pausar o perder el foco de la ventana se limpian las teclas pulsadas.
 2. Agregar la entrada `asteroides` en `lib/data.ts` y `.cover-asteroides` en `app/globals.css`.
 3. Crear `components/AsteroidsCanvas.tsx` (client): monta el motor en un `useEffect` y llama `destroy` al desmontar.
-4. En `components/GamePlayer.tsx`, para `id === "asteroides"`: mostrar `AsteroidsCanvas` en lugar de la arena decorativa, ocultar puntos, vidas y nivel del HUD, conectar PAUSA, FIN y "JUGAR DE NUEVO", y abrir el modal con la puntuación que entrega `onGameOver`. El resto de juegos no cambia.
+4. En `components/GamePlayer.tsx`, para `id === "asteroides"`: mostrar `AsteroidsCanvas` en lugar de la arena decorativa, ocultar puntos, vidas y nivel del HUD, conectar PAUSA, FIN y "JUGAR DE NUEVO", y guardar en estado lo que entrega `onStateChange` y abrir el modal con la puntuación cuando `status` es `gameover`. El resto de juegos no cambia.
 5. Ajustar el canvas a la pantalla CRT: escala al ancho disponible conservando la proporción 4:3.
 6. Actualizar `tests/e2e/home.spec.ts` (stat de juegos: 9), crear `tests/e2e/asteroides.spec.ts` (el canvas se ve, FIN abre el modal, guardar escribe en `av_scores`, escribir un espacio en el nombre no reinicia) y regenerar las capturas del home.
 7. Ejecutar `npm run build`, `npm run lint`, `npm run test:e2e` y una partida manual.
@@ -88,6 +95,7 @@ Antes de escribir código, leer en `node_modules/next/dist/docs/` las guías de 
 - [ ] PAUSA congela el juego y REANUDAR continúa sin saltos.
 - [ ] FIN, o perder la tercera vida, muestra `GAME OVER` en el canvas y abre el modal con la puntuación real.
 - [ ] Guardar añade `{ game: "asteroides", score, name, at }` a `localStorage.av_scores`.
+- [ ] La copia del estado en React (visible con React DevTools) coincide con el canvas al sumar puntos, perder una vida, subir de nivel y terminar.
 - [ ] "JUGAR DE NUEVO" inicia una partida con 0 puntos, 3 vidas y nivel 1.
 - [ ] Al salir del reproductor y volver, hay un solo bucle de juego (la nave no va al doble de velocidad) y no queda un modal de la partida anterior.
 - [ ] En 390 px de ancho no hay scroll horizontal.
@@ -97,7 +105,8 @@ Antes de escribir código, leer en `node_modules/next/dist/docs/` las guías de 
 ## Decisions taken and discarded
 
 - **Entrada nueva `asteroides`** — `rocas` y `asteroides` son juegos distintos (aclaración del usuario); `rocas` no cambia.
-- **Indicadores solo en el canvas** — decisión del usuario: nada se ve duplicado. React mantiene jugador y botones; se descarta sincronizar puntos, vidas y nivel porque no los muestra.
+- **Indicadores solo en el canvas** — decisión del usuario: nada se ve duplicado.
+- **React informado por callbacks** — decisión del usuario: el objetivo es integrar el juego en la app; el canvas mantiene la funcionalidad y notifica cada cambio de puntos, vidas, nivel y estado.
 - **Solo el modal reinicia** — evita que Espacio reinicie mientras se escribe el nombre.
 - **FIN termina la partida** con los puntos actuales; se descarta ocultar el botón.
 - **Port a TypeScript en un módulo** — se descarta servir `game.js` en un iframe: no permite controlar la partida desde React ni guardar la puntuación.
