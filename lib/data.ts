@@ -114,6 +114,17 @@ export const GAMES: Game[] = [
     best: 24,
     plays: "4.2K",
   },
+  {
+    id: "asteroides",
+    title: "ASTEROIDES",
+    short: "Sobrevive al campo de rocas y suma puntos.",
+    long: "Rota con ← →, propulsa con ↑ y dispara con Espacio. Cada roca se parte al recibir un impacto: la grande vale 20 puntos, la mediana 50 y la pequeña 100. Atrapa el power-up 3x para disparar en abanico durante 5 segundos.",
+    cat: "SHOOTER",
+    cover: "cover-asteroides",
+    color: "magenta",
+    best: 12600,
+    plays: "1.2K",
+  },
 ];
 
 export const CATS: string[] = ["TODOS", "ARCADE", "PUZZLE", "SHOOTER", "VERSUS"];

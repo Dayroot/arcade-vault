@@ -1,6 +1,6 @@
 # 05 — Juego Asteroides
 
-**State:** Approved
+**State:** Implemented
 **Depends on:** 01
 **Date:** 2026-12-29
 

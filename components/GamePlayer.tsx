@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import AsteroidsCanvas, { type AsteroidsEngine } from "@/components/AsteroidsCanvas";
 import { GAMES } from "@/lib/data";
+import type { AsteroidsState } from "@/lib/games/asteroids";
 import { useSessionUser } from "@/lib/useSessionUser";
 
 const SCORE = 0;
@@ -19,7 +21,35 @@ export default function GamePlayer({ id }: { id: string }) {
   const [name, setName] = useState(sessionUser?.name ?? "INVITADO");
   const [saved, setSaved] = useState(false);
 
+  const isAsteroids = id === "asteroides";
+  const engineRef = useRef<AsteroidsEngine>(null);
+  const [engineState, setEngineState] = useState<AsteroidsState | null>(null);
+  const score = isAsteroids ? (engineState?.score ?? 0) : SCORE;
+  const isOver = isAsteroids ? engineState?.status === "gameover" : over;
+
+  // Con cacheComponents la ruta se oculta sin desmontarse: la partida no debe sobrevivir.
+  useLayoutEffect(() => {
+    if (!isAsteroids) return;
+    return () => {
+      setEngineState(null);
+      setPaused(false);
+      setSaved(false);
+    };
+  }, [isAsteroids]);
+
+  const togglePause = () => {
+    engineRef.current?.setPaused(!paused);
+    setPaused(!paused);
+  };
+
+  const finish = () => {
+    if (!isAsteroids) return setOver(true);
+    engineRef.current?.end();
+    setPaused(false);
+  };
+
   const restart = () => {
+    engineRef.current?.restart();
     setPaused(false);
     setOver(false);
     setSaved(false);
@@ -28,7 +58,7 @@ export default function GamePlayer({ id }: { id: string }) {
   const handleSave = () => {
     try {
       const all = JSON.parse(localStorage.getItem("av_scores") || "[]");
-      all.push({ game: game.id, score: SCORE, name, at: Date.now() });
+      all.push({ game: game.id, score, name, at: Date.now() });
       localStorage.setItem("av_scores", JSON.stringify(all));
     } catch {
       // localStorage no disponible
@@ -46,24 +76,28 @@ export default function GamePlayer({ id }: { id: string }) {
               {name}
             </div>
           </div>
-          <div className="hud-stat">
-            <div className="l">Puntuación</div>
-            <div className="v">{SCORE.toLocaleString("es-ES")}</div>
-          </div>
-          <div className="hud-stat lives">
-            <div className="l">Vidas</div>
-            <div className="v">{"♥ ".repeat(LIVES).trim()}</div>
-          </div>
-          <div className="hud-stat level">
-            <div className="l">Nivel</div>
-            <div className="v">{String(LEVEL).padStart(2, "0")}</div>
-          </div>
+          {!isAsteroids && (
+            <>
+              <div className="hud-stat">
+                <div className="l">Puntuación</div>
+                <div className="v">{SCORE.toLocaleString("es-ES")}</div>
+              </div>
+              <div className="hud-stat lives">
+                <div className="l">Vidas</div>
+                <div className="v">{"♥ ".repeat(LIVES).trim()}</div>
+              </div>
+              <div className="hud-stat level">
+                <div className="l">Nivel</div>
+                <div className="v">{String(LEVEL).padStart(2, "0")}</div>
+              </div>
+            </>
+          )}
         </div>
         <div className="hud-actions">
-          <button className="btn yellow" onClick={() => setPaused((p) => !p)}>
+          <button className="btn yellow" onClick={togglePause}>
             {paused ? "REANUDAR" : "PAUSA"}
           </button>
-          <button className="btn magenta" onClick={() => setOver(true)}>
+          <button className="btn magenta" onClick={finish}>
             FIN
           </button>
           <button className="btn ghost" onClick={() => router.push(`/games/${game.id}`)}>
@@ -74,13 +108,17 @@ export default function GamePlayer({ id }: { id: string }) {
 
       <div className="crt">
         <div className="crt-screen">
-          <div className="game-arena">
-            <div className="grid-floor"></div>
-            <div className="enemy e1"></div>
-            <div className="enemy e2"></div>
-            <div className="enemy e3"></div>
-            <div className="player-ship"></div>
-          </div>
+          {isAsteroids ? (
+            <AsteroidsCanvas engineRef={engineRef} onStateChange={setEngineState} />
+          ) : (
+            <div className="game-arena">
+              <div className="grid-floor"></div>
+              <div className="enemy e1"></div>
+              <div className="enemy e2"></div>
+              <div className="enemy e3"></div>
+              <div className="player-ship"></div>
+            </div>
+          )}
           {paused && (
             <div className="crt-content" style={{ background: "rgba(0,0,0,0.6)", zIndex: 5 }}>
               <div>
@@ -101,12 +139,12 @@ export default function GamePlayer({ id }: { id: string }) {
         </div>
       </div>
 
-      {over && (
+      {isOver && (
         <div className="modal-bd">
           <div className="modal">
             <h2>FIN DEL JUEGO</h2>
             <div className="final-label">PUNTUACIÓN FINAL</div>
-            <div className="final">{SCORE.toLocaleString("es-ES")}</div>
+            <div className="final">{score.toLocaleString("es-ES")}</div>
             {!saved ? (
               <div className="input-row">
                 <input
