@@ -1,1 +1,1 @@
-- [Juegos sugeridos](suggested-games.md) — 2027-01-01: duelo-pixel (recomendado), duelo-de-canones, invasores, buscaminas, ranaria; sin decisión
+- [Juegos sugeridos](suggested-games.md) — 28 pendientes sin decisión al 2027-01-01; recomendado: duelo-pixel
