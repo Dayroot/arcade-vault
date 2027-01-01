@@ -1,5 +1,6 @@
 import { ARKANOID_LEVELS, createArkanoid } from "@/lib/games/arkanoid";
 import { createAsteroids } from "@/lib/games/asteroids";
+import { createSnake } from "@/lib/games/snake";
 import { createTetris } from "@/lib/games/tetris";
 
 /** Lo mínimo que React necesita de cualquier juego; cada motor puede enviar más campos. */
@@ -34,5 +35,9 @@ export const ENGINES: Record<string, { create: CreateGame; label: string; levels
     label: "Arkanoid: ratón o flechas izquierda y derecha para mover la paleta",
     levels: ARKANOID_LEVELS,
     sound: true,
+  },
+  snake: {
+    create: createSnake,
+    label: "Snake: flechas o teclas W, A, S, D para girar",
   },
 };

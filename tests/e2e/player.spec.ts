@@ -15,7 +15,7 @@ const finish = (page: Page) => page.getByRole("button", { name: "FIN", exact: tr
 const finalScore = async (page: Page) => Number(await page.locator(".modal .final").textContent());
 const saveButton = (page: Page) => page.getByRole("button", { name: "GUARDAR PUNTUACIÓN" });
 
-for (const id of ["asteroides", "tetris", "arkanoid"]) {
+for (const id of ["asteroides", "tetris", "arkanoid", "snake"]) {
   test.describe(id, () => {
     test.beforeEach(async ({ page }) => {
       await page.goto(`/games/${id}/play`);
