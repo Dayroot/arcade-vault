@@ -612,7 +612,7 @@ a { color: inherit; text-decoration: none; }
 .hud-stat .v { font-family: var(--pixel); font-size: 16px; color: var(--cyan); text-shadow: 0 0 6px rgba(0,245,255,0.5); }
 .hud-stat.lives .v { color: var(--magenta); text-shadow: 0 0 6px rgba(255,0,110,0.5); }
 .hud-stat.level .v { color: var(--yellow); text-shadow: 0 0 6px rgba(245,255,0,0.5); }
-.hud-actions { display: flex; gap: 10px; }
+.hud-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
 .crt {
   position: relative;
@@ -722,6 +722,8 @@ a { color: inherit; text-decoration: none; }
 }
 
 .game-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.level-select { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
+.level-select .mono { flex-basis: 100%; font-size: 11px; letter-spacing: 0.16em; color: var(--ink-dim); }
 
 /* game over modal */
 .modal-bd {

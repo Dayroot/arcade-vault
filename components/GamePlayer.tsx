@@ -17,6 +17,7 @@ export default function GamePlayer({ game }: { game: Game }) {
   const sessionUser = useSessionUser();
 
   const [paused, setPaused] = useState(false);
+  const [muted, setMuted] = useState(false);
   const [over, setOver] = useState(false);
   const [typedName, setTypedName] = useState("");
   const [save, setSave] = useState<"idle" | "saving" | "saved" | "error">("idle");
@@ -27,6 +28,7 @@ export default function GamePlayer({ game }: { game: Game }) {
   const hasEngine = game.id in ENGINES;
   const engineRef = useRef<GameEngine>(null);
   const [engineState, setEngineState] = useState<GameState | null>(null);
+  const levels = ENGINES[game.id]?.levels ?? 0;
   const score = hasEngine ? (engineState?.score ?? 0) : SCORE;
   const isOver = hasEngine ? engineState?.status === "gameover" : over;
 
@@ -45,6 +47,11 @@ export default function GamePlayer({ game }: { game: Game }) {
   const togglePause = () => {
     engineRef.current?.setPaused(!paused);
     setPaused(!paused);
+  };
+
+  const goToLevel = (level: number) => {
+    engineRef.current?.goToLevel?.(level);
+    setPaused(false);
   };
 
   const finish = () => {
@@ -96,6 +103,11 @@ export default function GamePlayer({ game }: { game: Game }) {
           )}
         </div>
         <div className="hud-actions">
+          {ENGINES[game.id]?.sound && (
+            <button className="btn" onClick={() => setMuted(!muted)}>
+              {muted ? "ACTIVAR SONIDO" : "SILENCIAR"}
+            </button>
+          )}
           <button className="btn yellow" onClick={togglePause}>
             {paused ? "REANUDAR" : "PAUSA"}
           </button>
@@ -111,7 +123,7 @@ export default function GamePlayer({ game }: { game: Game }) {
       <div className="crt">
         <div className="crt-screen">
           {hasEngine ? (
-            <GameCanvas gameId={game.id} engineRef={engineRef} onStateChange={setEngineState} />
+            <GameCanvas gameId={game.id} engineRef={engineRef} muted={muted} onStateChange={setEngineState} />
           ) : (
             <div className="game-arena">
               <div className="grid-floor"></div>
@@ -130,6 +142,24 @@ export default function GamePlayer({ game }: { game: Game }) {
                 <div className="mono" style={{ fontSize: 11, color: "var(--ink-dim)", marginTop: 10, letterSpacing: "0.16em" }}>
                   PULSA REANUDAR PARA CONTINUAR
                 </div>
+                {levels > 0 && (
+                  <div className="level-select" role="group" aria-labelledby="level-select-label">
+                    <div id="level-select-label" className="mono">
+                      SALTAR DE NIVEL · PUNTOS A 0
+                    </div>
+                    {Array.from({ length: levels }, (_, i) => i + 1).map((n) => (
+                      <button
+                        key={n}
+                        className={`chip ${n === engineState?.level ? "active" : ""}`}
+                        aria-label={`Nivel ${n}`}
+                        aria-current={n === engineState?.level || undefined}
+                        onClick={() => goToLevel(n)}
+                      >
+                        {n}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           )}

@@ -11,9 +11,11 @@ async function interceptInsert(page: Page, reply: () => number = () => 201) {
 }
 
 const finish = (page: Page) => page.getByRole("button", { name: "FIN", exact: true }).click();
+// Arkanoid puntúa solo al cabo de 1 s: se compara con el modal, no con 0.
+const finalScore = async (page: Page) => Number(await page.locator(".modal .final").textContent());
 const saveButton = (page: Page) => page.getByRole("button", { name: "GUARDAR PUNTUACIÓN" });
 
-for (const id of ["asteroides", "tetris"]) {
+for (const id of ["asteroides", "tetris", "arkanoid"]) {
   test.describe(id, () => {
     test.beforeEach(async ({ page }) => {
       await page.goto(`/games/${id}/play`);
@@ -37,7 +39,7 @@ for (const id of ["asteroides", "tetris"]) {
       await expect(page.locator(".modal")).toBeVisible();
       await saveButton(page).click();
       await expect(page.locator(".toast-saved")).toBeVisible();
-      expect(sent).toEqual([{ game_id: id, player: "KAI", score: 0 }]);
+      expect(sent).toEqual([{ game_id: id, player: "KAI", score: await finalScore(page) }]);
       await page.getByRole("button", { name: "JUGAR DE NUEVO" }).click();
       await expect(page.locator(".modal")).toBeHidden();
     });
@@ -50,7 +52,7 @@ for (const id of ["asteroides", "tetris"]) {
       await expect(page.getByPlaceholder("TUS INICIALES")).toHaveCount(0);
       await saveButton(page).click();
       await expect(page.locator(".toast-saved")).toBeVisible();
-      expect(sent).toEqual([{ game_id: id, player: "NEO", score: 0 }]);
+      expect(sent).toEqual([{ game_id: id, player: "NEO", score: await finalScore(page) }]);
     });
 
     test("sin conexión muestra el error y permite reintentar", async ({ page }) => {

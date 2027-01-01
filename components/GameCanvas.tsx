@@ -6,10 +6,12 @@ import { ENGINES, type GameEngine, type GameState } from "@/lib/games";
 export default function GameCanvas({
   gameId,
   engineRef,
+  muted,
   onStateChange,
 }: {
   gameId: string;
   engineRef: RefObject<GameEngine | null>;
+  muted: boolean;
   onStateChange: (state: GameState) => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -22,6 +24,11 @@ export default function GameCanvas({
       engineRef.current = null;
     };
   }, [gameId, engineRef, onStateChange]);
+
+  // Después del anterior: un motor recién creado también recibe el valor.
+  useEffect(() => {
+    engineRef.current?.setMuted?.(muted);
+  }, [gameId, engineRef, onStateChange, muted]);
 
   return (
     <canvas
