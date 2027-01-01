@@ -23,7 +23,7 @@ test("sin scroll horizontal", async ({ page }) => {
 
 test("el stat de juegos usa el tamaño del catálogo", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".stat-n").first()).toHaveText("1");
+  await expect(page.locator(".stat-n").first()).toHaveText("2");
 });
 
 const destinations: [string, string][] = [

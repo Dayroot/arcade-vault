@@ -2,9 +2,9 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import AsteroidsCanvas, { type AsteroidsEngine } from "@/components/AsteroidsCanvas";
+import GameCanvas from "@/components/GameCanvas";
 import { normalizePlayer, type Game } from "@/lib/data";
-import type { AsteroidsState } from "@/lib/games/asteroids";
+import { ENGINES, type GameEngine, type GameState } from "@/lib/games";
 import { createClient } from "@/lib/supabase/client";
 import { useSessionUser } from "@/lib/useSessionUser";
 
@@ -24,15 +24,15 @@ export default function GamePlayer({ game }: { game: Game }) {
   const runRef = useRef(0);
   const name = normalizePlayer(sessionUser?.name ?? typedName);
 
-  const isAsteroids = game.id === "asteroides";
-  const engineRef = useRef<AsteroidsEngine>(null);
-  const [engineState, setEngineState] = useState<AsteroidsState | null>(null);
-  const score = isAsteroids ? (engineState?.score ?? 0) : SCORE;
-  const isOver = isAsteroids ? engineState?.status === "gameover" : over;
+  const hasEngine = game.id in ENGINES;
+  const engineRef = useRef<GameEngine>(null);
+  const [engineState, setEngineState] = useState<GameState | null>(null);
+  const score = hasEngine ? (engineState?.score ?? 0) : SCORE;
+  const isOver = hasEngine ? engineState?.status === "gameover" : over;
 
   // Con cacheComponents la ruta se oculta sin desmontarse: la partida no debe sobrevivir.
   useLayoutEffect(() => {
-    if (!isAsteroids) return;
+    if (!hasEngine) return;
     const run = runRef;
     return () => {
       run.current++;
@@ -40,7 +40,7 @@ export default function GamePlayer({ game }: { game: Game }) {
       setPaused(false);
       setSave("idle");
     };
-  }, [isAsteroids]);
+  }, [hasEngine]);
 
   const togglePause = () => {
     engineRef.current?.setPaused(!paused);
@@ -48,7 +48,7 @@ export default function GamePlayer({ game }: { game: Game }) {
   };
 
   const finish = () => {
-    if (!isAsteroids) return setOver(true);
+    if (!hasEngine) return setOver(true);
     engineRef.current?.end();
     setPaused(false);
   };
@@ -78,7 +78,7 @@ export default function GamePlayer({ game }: { game: Game }) {
               {name || "INVITADO"}
             </div>
           </div>
-          {!isAsteroids && (
+          {!hasEngine && (
             <>
               <div className="hud-stat">
                 <div className="l">Puntuación</div>
@@ -110,8 +110,8 @@ export default function GamePlayer({ game }: { game: Game }) {
 
       <div className="crt">
         <div className="crt-screen">
-          {isAsteroids ? (
-            <AsteroidsCanvas engineRef={engineRef} onStateChange={setEngineState} />
+          {hasEngine ? (
+            <GameCanvas gameId={game.id} engineRef={engineRef} onStateChange={setEngineState} />
           ) : (
             <div className="game-arena">
               <div className="grid-floor"></div>
