@@ -83,6 +83,8 @@ Notable config in `next.config.ts`:
 
 `references/` holds the design templates, original games and source assets. Do not edit it.
 
+Exception: `references/game-suggestions-to-do.md`, the list of suggested games that the `game-planner` agent maintains.
+
 ## Workflow: Spec Driven Design
 
 Write or update a spec in `specs/NN-slug.md` before implementing a feature. States: `Draft` → `Approved` → `Implemented`. Do not write code without an approved spec. `specs/.spec-config.yml` makes `/spec-impl` create the `spec-NN-slug` branch automatically.
@@ -99,6 +101,10 @@ npx skills@latest add Klerith/fernando-skills
 - `/spec`: write a spec. Only the user can invoke it.
 - `/spec-impl <NN-spec-name>`: implement an approved spec. Only the user can invoke it.
 - `/add-game [game or reference folder]`: add a game end to end (spec, engine, cover, Supabase row, e2e tests). Use it for every new game, not for fixing an existing one.
+
+## Agents
+
+- `game-planner`: helps decide which game to add next. Use it for ideas, comparisons, and to accept or discard suggestions; then implement with `/add-game`. It tracks suggestions in `references/game-suggestions-to-do.md` and keeps its memory in `.claude/agent-memory/game-planner/`. Both are versioned.
 
 ## Hooks
 
