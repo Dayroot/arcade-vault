@@ -55,7 +55,7 @@ Notable config in `next.config.ts`:
 | Route              | Content                                              |
 | ------------------ | ---------------------------------------------------- |
 | `/`                | Home: recent scores and top of the last 24 h         |
-| `/games`           | Library with search and category filters             |
+| `/games`           | Library with search and category filters, see "references/implemented-games.md" for more details |
 | `/games/list`      | Catalog as a table                                   |
 | `/games/[id]`      | Game details and its leaderboard                     |
 | `/games/[id]/play` | Player                                               |
@@ -77,6 +77,7 @@ Notable config in `next.config.ts`:
 - `components/GameCanvas.tsx` creates and destroys the engine. `components/GamePlayer.tsx` owns pause, restart, mute, level select and saving the score.
 - The registry name and the file name can differ (`asteroides` → `asteroids.ts`).
 - Engine rules (800×600 canvas, `dt` movement, cleanup, HUD on the canvas) are in the `add-game` skill.
+- The implemeted games has reference in "references/implemented-games.md", see for more details.
 
 ### Read-only and reference folders
 
