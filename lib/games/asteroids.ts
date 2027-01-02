@@ -1,5 +1,7 @@
 // Port de references/started-games/02-asteroids/game.js. Canvas lógico de 800×600.
 
+import type { SkinId } from "@/lib/games";
+
 export type AsteroidsState = {
   score: number;
   lives: number;
@@ -20,10 +22,11 @@ const GAME_KEYS = ["ArrowLeft", "ArrowRight", "ArrowUp", "Space"];
 
 type Ctx = CanvasRenderingContext2D;
 type Keys = Record<string, boolean>;
-type Colors = { ship: string; rock: string; shot: string };
+type Point = [number, number];
 
 const wrap = (v: number, max: number) => ((v % max) + max) % max;
-const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
+const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+  Math.hypot(a.x - b.x, a.y - b.y);
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
 const randInt = (min: number, max: number) => Math.floor(rand(min, max + 1));
 
@@ -34,7 +37,11 @@ class Bullet {
   radius = 2;
   dead = false;
 
-  constructor(public x: number, public y: number, angle: number) {
+  constructor(
+    public x: number,
+    public y: number,
+    angle: number,
+  ) {
     const SPEED = 520;
     this.vx = Math.cos(angle) * SPEED;
     this.vy = Math.sin(angle) * SPEED;
@@ -46,13 +53,6 @@ class Bullet {
     this.ttl -= dt;
     if (this.ttl <= 0) this.dead = true;
   }
-
-  draw(ctx: Ctx, color: string) {
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-    ctx.fill();
-  }
 }
 
 class Asteroid {
@@ -62,9 +62,13 @@ class Asteroid {
   vy: number;
   rotSpeed = rand(-1.2, 1.2);
   rot = rand(0, Math.PI * 2);
-  verts: [number, number][] = [];
+  verts: Point[] = [];
 
-  constructor(public x: number, public y: number, public size = 3) {
+  constructor(
+    public x: number,
+    public y: number,
+    public size = 3,
+  ) {
     this.radius = RADII[size];
     const angle = rand(0, Math.PI * 2);
     const speed = SPEEDS[size] + rand(-15, 15);
@@ -88,22 +92,10 @@ class Asteroid {
 
   split() {
     if (this.size <= 1) return [];
-    return [new Asteroid(this.x, this.y, this.size - 1), new Asteroid(this.x, this.y, this.size - 1)];
-  }
-
-  draw(ctx: Ctx, color: string) {
-    ctx.save();
-    ctx.translate(this.x, this.y);
-    ctx.rotate(this.rot);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1.5;
-    ctx.lineJoin = "round";
-    ctx.beginPath();
-    ctx.moveTo(...this.verts[0]);
-    for (let i = 1; i < this.verts.length; i++) ctx.lineTo(...this.verts[i]);
-    ctx.closePath();
-    ctx.stroke();
-    ctx.restore();
+    return [
+      new Asteroid(this.x, this.y, this.size - 1),
+      new Asteroid(this.x, this.y, this.size - 1),
+    ];
   }
 }
 
@@ -114,7 +106,10 @@ class PowerUp {
   ttl = POWERUP_TTL;
   dead = false;
 
-  constructor(public x: number, public y: number) {
+  constructor(
+    public x: number,
+    public y: number,
+  ) {
     const angle = rand(0, Math.PI * 2);
     const speed = rand(20, 40);
     this.vx = Math.cos(angle) * speed;
@@ -128,23 +123,9 @@ class PowerUp {
     if (this.ttl <= 0) this.dead = true;
   }
 
-  draw(ctx: Ctx, color: string) {
-    if (this.ttl < 2 && Math.floor(this.ttl * 8) % 2 === 0) return;
-    const pulse = 0.85 + Math.sin(performance.now() / 150) * 0.15;
-    ctx.save();
-    ctx.translate(this.x, this.y);
-    ctx.rotate(Math.PI / 4);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2;
-    const r = this.radius * pulse;
-    ctx.strokeRect(-r, -r, r * 2, r * 2);
-    ctx.restore();
-    ctx.fillStyle = color;
-    ctx.font = "bold 12px monospace";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("3x", this.x, this.y);
-    ctx.textBaseline = "alphabetic";
+  // Parpadea antes de desaparecer
+  get visible() {
+    return this.ttl >= 2 || Math.floor(this.ttl * 8) % 2 !== 0;
   }
 }
 
@@ -197,42 +178,17 @@ class Ship {
     const NOSE = 21;
     const ox = this.x + Math.cos(this.angle) * NOSE;
     const oy = this.y + Math.sin(this.angle) * NOSE;
-    const spread = this.tripleShot > 0 ? [-TRIPLE_SPREAD, 0, TRIPLE_SPREAD] : [0];
+    const spread =
+      this.tripleShot > 0 ? [-TRIPLE_SPREAD, 0, TRIPLE_SPREAD] : [0];
     return spread.map((s) => new Bullet(ox, oy, this.angle + s));
   }
 
-  draw(ctx: Ctx, color: string) {
-    if (this.dead) return;
-    // Parpadeo durante invencibilidad de reaparición
-    if (this.invincible > 0 && Math.floor(this.invincible * 8) % 2 === 0) return;
-
-    ctx.save();
-    ctx.translate(this.x, this.y);
-    ctx.rotate(this.angle);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1.5;
-    ctx.lineJoin = "round";
-
-    // Silueta clásica: triángulo con muesca trasera
-    ctx.beginPath();
-    ctx.moveTo(20, 0);
-    ctx.lineTo(-12, -9);
-    ctx.lineTo(-7, 0);
-    ctx.lineTo(-12, 9);
-    ctx.closePath();
-    ctx.stroke();
-
-    // Llama del propulsor
-    if (this.thrusting && Math.random() > 0.35) {
-      ctx.beginPath();
-      ctx.moveTo(-8, -4);
-      ctx.lineTo(-8 - rand(6, 14), 0);
-      ctx.lineTo(-8, 4);
-      ctx.strokeStyle = "rgba(255, 130, 0, 0.85)";
-      ctx.stroke();
-    }
-
-    ctx.restore();
+  // Parpadeo durante invencibilidad de reaparición
+  get visible() {
+    return (
+      !this.dead &&
+      (this.invincible <= 0 || Math.floor(this.invincible * 8) % 2 !== 0)
+    );
   }
 }
 
@@ -243,7 +199,10 @@ class Particle {
   ttl = this.life;
   dead = false;
 
-  constructor(public x: number, public y: number) {
+  constructor(
+    public x: number,
+    public y: number,
+  ) {
     const angle = rand(0, Math.PI * 2);
     const speed = rand(30, 130);
     this.vx = Math.cos(angle) * speed;
@@ -256,16 +215,445 @@ class Particle {
     this.ttl -= dt;
     if (this.ttl <= 0) this.dead = true;
   }
+}
 
-  draw(ctx: Ctx) {
-    const alpha = this.ttl / this.life;
-    ctx.strokeStyle = `rgba(255,255,255,${alpha.toFixed(2)})`;
-    ctx.lineWidth = 1;
+/** Dibujo de un skin. El motor decide qué se ve y dónde; el skin, solo cómo. */
+type Skin = {
+  background: () => void;
+  particles: (list: Particle[]) => void;
+  rocks: (list: Asteroid[]) => void;
+  powerUp: (p: PowerUp, pulse: number) => void; // pulse: de 0.7 a 1
+  bullets: (list: Bullet[]) => void;
+  ship: (ship: Ship, flame: number) => void; // flame: largo de la llama, 0 si no se ve
+  life: (x: number, y: number) => void;
+  text: (
+    text: string,
+    x: number,
+    y: number,
+    opts?: { size?: number; align?: "left" | "center"; accent?: boolean },
+  ) => void;
+};
+
+// Silueta clásica: triángulo con muesca trasera
+const SHIP: Point[] = [
+  [20, 0],
+  [-12, -9],
+  [-7, 0],
+  [-12, 9],
+];
+const LIFE: Point[] = [
+  [9, 0],
+  [-6, -5],
+  [-3, 0],
+  [-6, 5],
+];
+const flameShape = (length: number): Point[] => [
+  [-8, -4],
+  [-8 - length, 0],
+  [-8, 4],
+];
+
+/** Añade al path actual una figura girada y trasladada. */
+function trace(
+  ctx: Ctx,
+  points: Point[],
+  x: number,
+  y: number,
+  angle: number,
+  close = true,
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  points.forEach(([px, py], i) =>
+    i ? ctx.lineTo(px, py) : ctx.moveTo(px, py),
+  );
+  if (close) ctx.closePath();
+  ctx.restore();
+}
+
+/** NEÓN: contornos finos con los colores de la plataforma. Es el aspecto original del juego. */
+function neonSkin(ctx: Ctx, color: (name: string) => string): Skin {
+  const shipColor = color("--cyan");
+  const rockColor = color("--magenta");
+  const shotColor = color("--yellow");
+
+  const stroke = (
+    style: string,
+    width: number,
+    ...shape: [Point[], number, number, number, boolean?]
+  ) => {
+    ctx.strokeStyle = style;
+    ctx.lineWidth = width;
+    ctx.lineJoin = "round";
     ctx.beginPath();
-    ctx.moveTo(this.x, this.y);
-    ctx.lineTo(this.x - this.vx * 0.05, this.y - this.vy * 0.05);
+    trace(ctx, ...shape);
     ctx.stroke();
-  }
+  };
+
+  return {
+    background() {
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, W, H);
+    },
+    particles(list) {
+      ctx.lineWidth = 1;
+      for (const p of list) {
+        ctx.strokeStyle = `rgba(255,255,255,${(p.ttl / p.life).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x - p.vx * 0.05, p.y - p.vy * 0.05);
+        ctx.stroke();
+      }
+    },
+    rocks(list) {
+      for (const a of list) stroke(rockColor, 1.5, a.verts, a.x, a.y, a.rot);
+    },
+    powerUp(p, pulse) {
+      const r = p.radius * pulse;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(Math.PI / 4);
+      ctx.strokeStyle = shotColor;
+      ctx.lineWidth = 2;
+      ctx.lineJoin = "miter";
+      ctx.strokeRect(-r, -r, r * 2, r * 2);
+      ctx.restore();
+      ctx.fillStyle = shotColor;
+      ctx.font = "bold 12px monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("3x", p.x, p.y);
+      ctx.textBaseline = "alphabetic";
+    },
+    bullets(list) {
+      ctx.fillStyle = shotColor;
+      for (const b of list) {
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    },
+    ship({ x, y, angle }, flame) {
+      stroke(shipColor, 1.5, SHIP, x, y, angle);
+      if (flame)
+        stroke(
+          "rgba(255, 130, 0, 0.85)",
+          1.5,
+          flameShape(flame),
+          x,
+          y,
+          angle,
+          false,
+        );
+    },
+    life(x, y) {
+      stroke(shipColor, 1.2, LIFE, x, y, -Math.PI / 2);
+    },
+    text(text, x, y, { size = 15, align = "left", accent } = {}) {
+      ctx.fillStyle = accent ? shotColor : "#fff";
+      ctx.font = `${size > 20 ? "bold " : ""}${size}px monospace`;
+      ctx.textAlign = align;
+      ctx.fillText(text, x, y);
+    },
+  };
+}
+
+const CELL = 3; // lado del píxel de RETRO
+const LCD = ["#a9bb4b", "#7f9639", "#40622f", "#12301b"]; // de fondo a tinta
+const LIFE_SPRITE = [
+  "...#...",
+  "...#...",
+  "..###..",
+  "..###..",
+  ".#####.",
+  ".##.##.",
+  "##...##",
+];
+const TRIPLE_SPRITE = ["###....", "..#.#.#", ".##..#.", "..#.#.#", "###...."];
+
+/** RETRO: consola portátil de cuatro tonos. Tinta oscura sobre LCD claro, píxeles gruesos y trama. */
+function retroSkin(ctx: Ctx, color: (name: string) => string): Skin {
+  const font = color("--pixel");
+
+  // Trama de ajedrez alineada con la rejilla; los huecos son transparentes.
+  const tile = document.createElement("canvas");
+  tile.width = tile.height = CELL * 2;
+  const tileCtx = tile.getContext("2d")!;
+  tileCtx.fillStyle = LCD[1];
+  tileCtx.fillRect(0, 0, CELL, CELL);
+  tileCtx.fillRect(CELL, CELL, CELL, CELL);
+  const dither = ctx.createPattern(tile, "repeat")!;
+
+  const cell = (x: number, y: number, size = 1) =>
+    ctx.fillRect(
+      Math.floor(x) * CELL,
+      Math.floor(y) * CELL,
+      CELL * size,
+      CELL * size,
+    );
+
+  // El canvas suaviza los bordes, así que los polígonos se rellenan fila a fila en la rejilla.
+  const toCells = (points: Point[], x: number, y: number, angle: number) => {
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    return points.map(([px, py]): Point => [
+      (x + px * cos - py * sin) / CELL,
+      (y + px * sin + py * cos) / CELL,
+    ]);
+  };
+  const edges = (points: Point[]) =>
+    points.map((p, i) => [p, points[(i + 1) % points.length]]);
+
+  const fill = (points: Point[]) => {
+    const ys = points.map((p) => p[1]);
+    for (let row = Math.floor(Math.min(...ys)); row <= Math.max(...ys); row++) {
+      const mid = row + 0.5;
+      const xs: number[] = [];
+      for (const [a, b] of edges(points))
+        if (a[1] <= mid !== b[1] <= mid)
+          xs.push(a[0] + ((mid - a[1]) / (b[1] - a[1])) * (b[0] - a[0]));
+      xs.sort((a, b) => a - b);
+      for (let i = 0; i + 1 < xs.length; i += 2) {
+        const from = Math.round(xs[i]);
+        const width = Math.round(xs[i + 1]) - from;
+        ctx.fillRect(from * CELL, row * CELL, width * CELL, CELL);
+      }
+    }
+  };
+  const outline = (points: Point[]) => {
+    for (const [a, b] of edges(points)) {
+      const dx = b[0] - a[0];
+      const dy = b[1] - a[1];
+      const steps = Math.ceil(Math.max(Math.abs(dx), Math.abs(dy), 1));
+      for (let i = 0; i < steps; i++)
+        cell(a[0] + (dx * i) / steps, a[1] + (dy * i) / steps);
+    }
+  };
+  // Centrado en x, y; con píxeles de 2, como los de la fuente.
+  const sprite = (rows: string[], x: number, y: number) => {
+    const left = Math.round(x) - rows[0].length;
+    const top = Math.round(y) - rows.length;
+    rows.forEach((row, j) =>
+      [...row].forEach((c, i) => {
+        if (c === "#") ctx.fillRect(left + i * 2, top + j * 2, 2, 2);
+      }),
+    );
+  };
+
+  return {
+    background() {
+      ctx.fillStyle = LCD[0];
+      ctx.fillRect(0, 0, W, H);
+    },
+    particles(list) {
+      for (const p of list) {
+        ctx.fillStyle = p.ttl / p.life > 0.5 ? LCD[2] : LCD[1];
+        cell(p.x / CELL, p.y / CELL);
+      }
+    },
+    rocks(list) {
+      const shapes = list.map((a) => toCells(a.verts, a.x, a.y, a.rot));
+      // Primero las tramas: una roca nunca tapa el contorno de otra.
+      ctx.fillStyle = dither;
+      shapes.forEach(fill);
+      ctx.fillStyle = LCD[3];
+      shapes.forEach(outline);
+    },
+    powerUp(p, pulse) {
+      const r = pulse > 0.85 ? p.radius : p.radius - 2;
+      ctx.fillStyle = LCD[3];
+      ctx.fillRect(Math.round(p.x) - r, Math.round(p.y) - r, r * 2, r * 2);
+      ctx.fillStyle = LCD[0];
+      sprite(TRIPLE_SPRITE, p.x, p.y);
+    },
+    bullets(list) {
+      ctx.fillStyle = LCD[3];
+      for (const b of list) cell(b.x / CELL - 0.5, b.y / CELL - 0.5, 2);
+    },
+    ship({ x, y, angle }, flame) {
+      if (flame) {
+        ctx.fillStyle = LCD[2];
+        outline(toCells(flameShape(flame), x, y, angle));
+      }
+      const shape = toCells(SHIP, x, y, angle);
+      ctx.fillStyle = LCD[3];
+      fill(shape);
+      outline(shape);
+    },
+    life(x, y) {
+      ctx.fillStyle = LCD[3];
+      sprite(LIFE_SPRITE, x, y);
+    },
+    text(text, x, y, { size = 15, align = "left" } = {}) {
+      // Múltiplos de 8: la fuente cae en píxeles enteros.
+      ctx.font = `${Math.round(size / 8) * 8}px ${font}`;
+      ctx.textAlign = align;
+      // Borde del color del fondo: se lee aunque pase una roca por debajo.
+      ctx.strokeStyle = LCD[0];
+      ctx.lineWidth = 4;
+      ctx.lineJoin = "miter";
+      ctx.strokeText(text, x, y);
+      ctx.fillStyle = LCD[3];
+      ctx.fillText(text, x, y);
+    },
+  };
+}
+
+// Letras de trazos en una rejilla de 4×6: cada grupo es una línea; cada par de cifras, un punto xy.
+const GLYPHS: Record<string, string> = {
+  A: "0602204246 0444",
+  C: "40000646",
+  E: "40000646 0333",
+  G: "424000064644 2444",
+  I: "0040 2026 0646",
+  J: "40462604",
+  L: "000646",
+  M: "0600224046",
+  N: "06004640",
+  O: "0006464000",
+  P: "0600404303",
+  R: "0600404303 1346",
+  S: "400003434606",
+  T: "0040 2026",
+  U: "00064640",
+  V: "002640",
+  // En minúscula: la S mayúscula es igual al 5 y «3.7s» se leería «3.75».
+  s: "321214343616",
+  x: "1236 3216",
+  "0": "0006464000",
+  "1": "2026",
+  "2": "004043030646",
+  "3": "00404606 0343",
+  "4": "000343 4046",
+  "5": "400003434606",
+  "6": "000646430343",
+  "7": "004046",
+  "8": "0006464000 0343",
+  "9": "4303004046",
+  ".": "2526",
+  ":": "2122 2425",
+};
+
+/** CLÁSICO: monitor vectorial de recreativa. Un solo haz blanco con resplandor y vértices quemados. */
+function clasicoSkin(ctx: Ctx): Skin {
+  const BEAM = "#dce8ff";
+
+  // Dos pasadas sobre el mismo path, mucho más baratas que shadowBlur.
+  const beam = (width = 1.5, alpha = 1) => {
+    ctx.strokeStyle = BEAM;
+    ctx.lineJoin = ctx.lineCap = "round";
+    ctx.globalAlpha = alpha * 0.22;
+    ctx.lineWidth = width * 3;
+    ctx.stroke();
+    ctx.globalAlpha = alpha;
+    ctx.lineWidth = width;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.lineCap = "butt";
+  };
+  const dots = (points: Point[], radius: number) => {
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    for (const [x, y] of points) {
+      ctx.moveTo(x + radius, y);
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+    }
+    ctx.fill();
+  };
+  // Nave en «A»: la misma silueta, abierta por detrás y con travesaño.
+  const traceShip = (x: number, y: number, angle: number, scale = 1) => {
+    const shape = (points: Point[]) =>
+      points.map(([px, py]): Point => [px * scale, py * scale]);
+    trace(ctx, shape([SHIP[1], SHIP[0], SHIP[3]]), x, y, angle, false);
+    trace(
+      ctx,
+      shape([
+        [-7, -7.6],
+        [-7, 7.6],
+      ]),
+      x,
+      y,
+      angle,
+      false,
+    );
+  };
+  const traceText = (text: string, x: number, y: number, unit: number) => {
+    [...text].forEach((char, i) => {
+      for (const line of GLYPHS[char]?.split(" ") ?? [])
+        for (let j = 0; j < line.length; j += 2) {
+          const px = x + (i * 6 + Number(line[j])) * unit;
+          const py = y + (Number(line[j + 1]) - 6) * unit;
+          if (j) ctx.lineTo(px, py);
+          else ctx.moveTo(px, py);
+        }
+    });
+  };
+  const textWidth = (text: string, unit: number) =>
+    (text.length * 6 - 2) * unit;
+
+  return {
+    background() {
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, W, H);
+    },
+    particles(list) {
+      for (const p of list) {
+        ctx.globalAlpha = p.ttl / p.life;
+        dots([[p.x, p.y]], 1.6);
+      }
+      ctx.globalAlpha = 1;
+    },
+    rocks(list) {
+      ctx.beginPath();
+      for (const a of list) trace(ctx, a.verts, a.x, a.y, a.rot);
+      beam(1.5, 0.75);
+      // El haz se detiene en cada vértice y lo deja más brillante.
+      dots(
+        list.flatMap((a) => {
+          const cos = Math.cos(a.rot);
+          const sin = Math.sin(a.rot);
+          return a.verts.map(([x, y]): Point => [
+            a.x + x * cos - y * sin,
+            a.y + x * sin + y * cos,
+          ]);
+        }),
+        1.6,
+      );
+    },
+    powerUp(p, pulse) {
+      const unit = 1.3;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius * pulse + 2, 0, Math.PI * 2);
+      traceText("3x", p.x - textWidth("3x", unit) / 2, p.y + 3 * unit, unit);
+      beam();
+    },
+    bullets(list) {
+      const points = list.map((b): Point => [b.x, b.y]);
+      ctx.globalAlpha = 0.3;
+      dots(points, 5);
+      ctx.globalAlpha = 1;
+      dots(points, 2);
+    },
+    ship({ x, y, angle }, flame) {
+      ctx.beginPath();
+      traceShip(x, y, angle);
+      if (flame) trace(ctx, flameShape(flame), x, y, angle, false);
+      beam(1.8);
+    },
+    life(x, y) {
+      ctx.beginPath();
+      traceShip(x, y, -Math.PI / 2, 0.5);
+      beam(1.2);
+    },
+    text(text, x, y, { size = 15, align = "left" } = {}) {
+      const unit = size * 0.105;
+      const left = align === "center" ? x - textWidth(text, unit) / 2 : x;
+      ctx.beginPath();
+      traceText(text, left, y, unit);
+      beam(size > 20 ? 2.5 : 1.2);
+    },
+  };
 }
 
 export function createAsteroids(
@@ -277,7 +665,12 @@ export function createAsteroids(
   const ctx = canvas.getContext("2d")!;
   const css = getComputedStyle(canvas);
   const color = (name: string) => css.getPropertyValue(name).trim();
-  const colors: Colors = { ship: color("--cyan"), rock: color("--magenta"), shot: color("--yellow") };
+  const skins: Record<SkinId, Skin> = {
+    neon: neonSkin(ctx, color),
+    retro: retroSkin(ctx, color),
+    clasico: clasicoSkin(ctx),
+  };
+  let skin = skins.neon;
 
   const keys: Keys = {};
   const justPressed: Keys = {};
@@ -447,67 +840,40 @@ export function createAsteroids(
     if (asteroids.length === 0 && lives > 0) nextLevel();
   }
 
-  function drawLifeIcon(x: number, y: number) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(-Math.PI / 2);
-    ctx.strokeStyle = colors.ship;
-    ctx.lineWidth = 1.2;
-    ctx.lineJoin = "round";
-    ctx.beginPath();
-    ctx.moveTo(9, 0);
-    ctx.lineTo(-6, -5);
-    ctx.lineTo(-3, 0);
-    ctx.lineTo(-6, 5);
-    ctx.closePath();
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawHUD() {
-    ctx.fillStyle = "#fff";
-    ctx.font = "15px monospace";
-
-    ctx.textAlign = "left";
-    ctx.fillText(`SCORE  ${score}`, 14, 26);
-
-    ctx.textAlign = "center";
-    ctx.fillText(`NIVEL ${level}`, W / 2, 26);
-
-    for (let i = 0; i < lives; i++) drawLifeIcon(W - 16 - i * 22, 18);
-
-    if (ship.tripleShot > 0) {
-      ctx.textAlign = "left";
-      ctx.fillStyle = colors.shot;
-      ctx.fillText(`3x  ${ship.tripleShot.toFixed(1)}s`, 14, 46);
-    }
-  }
-
   function draw() {
-    ctx.fillStyle = "#000";
-    ctx.fillRect(0, 0, W, H);
+    skin.background();
+    skin.particles(particles);
+    skin.rocks(asteroids);
+    const pulse = 0.85 + Math.sin(performance.now() / 150) * 0.15;
+    for (const p of powerUps) if (p.visible) skin.powerUp(p, pulse);
+    skin.bullets(bullets);
+    if (ship.visible) {
+      const flame = ship.thrusting && Math.random() > 0.35 ? rand(6, 14) : 0;
+      skin.ship(ship, flame);
+    }
 
-    particles.forEach((p) => p.draw(ctx));
-    asteroids.forEach((a) => a.draw(ctx, colors.rock));
-    powerUps.forEach((p) => p.draw(ctx, colors.shot));
-    bullets.forEach((b) => b.draw(ctx, colors.shot));
-    ship.draw(ctx, colors.ship);
-
-    drawHUD();
+    skin.text(`SCORE  ${score}`, 14, 26);
+    skin.text(`NIVEL ${level}`, W / 2, 26, { align: "center" });
+    for (let i = 0; i < lives; i++) skin.life(W - 16 - i * 22, 18);
+    if (ship.tripleShot > 0)
+      skin.text(`3x  ${ship.tripleShot.toFixed(1)}s`, 14, 46, { accent: true });
 
     if (status === "gameover") {
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#fff";
-      ctx.font = "bold 46px monospace";
-      ctx.fillText("GAME OVER", W / 2, H / 2 - 18);
-      ctx.font = "18px monospace";
-      ctx.fillText(`PUNTAJE: ${score}`, W / 2, H / 2 + 22);
+      skin.text("GAME OVER", W / 2, H / 2 - 18, { size: 46, align: "center" });
+      skin.text(`PUNTAJE: ${score}`, W / 2, H / 2 + 22, {
+        size: 18,
+        align: "center",
+      });
     }
   }
 
   function onKeyDown(e: KeyboardEvent) {
     if (!GAME_KEYS.includes(e.code) || paused || status === "gameover") return;
-    if (e.target instanceof HTMLElement && e.target.closest("input, textarea, select, [contenteditable]")) return;
+    if (
+      e.target instanceof HTMLElement &&
+      e.target.closest("input, textarea, select, [contenteditable]")
+    )
+      return;
     e.preventDefault();
     if (!keys[e.code]) justPressed[e.code] = true;
     keys[e.code] = true;
@@ -536,6 +902,9 @@ export function createAsteroids(
   frame = requestAnimationFrame(loop);
 
   return {
+    setSkin(id: SkinId) {
+      skin = skins[id];
+    },
     setPaused(value: boolean) {
       paused = value;
       clearKeys();

@@ -605,6 +605,37 @@ a { color: inherit; text-decoration: none; }
 .hud-stat.lives .v { color: var(--magenta); text-shadow: 0 0 6px rgba(255,0,110,0.5); }
 .hud-stat.level .v { color: var(--yellow); text-shadow: 0 0 6px rgba(245,255,0,0.5); }
 .hud-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+/* Selector de tema: un .btn que se despliega. Sin base-select (Firefox, Safari) la lista es la del sistema. */
+.skin-select {
+  appearance: none;
+  padding-right: 40px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 3' shape-rendering='crispEdges' fill='%2300f5ff'%3E%3Cpath d='M0 0h5v1H0zM1 1h3v1H1zM2 2h1v1H2z'/%3E%3C/svg%3E") no-repeat right 16px center / 10px 6px;
+}
+.skin-select option { background: var(--bg-2); color: var(--ink); }
+@supports (appearance: base-select) {
+  .skin-select, .skin-select::picker(select) { appearance: base-select; }
+  .skin-select::picker-icon { display: none; }
+  .skin-select::picker(select) {
+    margin-top: 6px;
+    padding: 4px;
+    background: var(--bg-2);
+    border: 1px solid var(--cyan);
+    box-shadow: 0 0 18px rgba(0,245,255,0.35);
+  }
+  .skin-select option {
+    gap: 8px;
+    padding: 12px 14px 12px 10px;
+    font-family: var(--pixel);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    color: var(--ink-dim);
+    background: none;
+    cursor: pointer;
+  }
+  .skin-select option::checkmark { content: "▸"; }
+  .skin-select option:checked { color: var(--magenta); }
+  .skin-select option:hover, .skin-select option:focus-visible { color: var(--bg); background: var(--cyan); outline: 0; }
+}
 
 .crt {
   position: relative;

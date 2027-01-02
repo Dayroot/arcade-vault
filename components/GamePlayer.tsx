@@ -4,7 +4,13 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import GameCanvas from "@/components/GameCanvas";
 import { normalizePlayer, type Game } from "@/lib/data";
-import { ENGINES, type GameEngine, type GameState } from "@/lib/games";
+import {
+  ENGINES,
+  SKIN_NAMES,
+  type GameEngine,
+  type GameState,
+  type SkinId,
+} from "@/lib/games";
 import { createClient } from "@/lib/supabase/client";
 import { useSessionUser } from "@/lib/useSessionUser";
 
@@ -18,9 +24,13 @@ export default function GamePlayer({ game }: { game: Game }) {
 
   const [paused, setPaused] = useState(false);
   const [muted, setMuted] = useState(false);
+  const skins = ENGINES[game.id]?.skins;
+  const [skin, setSkin] = useState(skins?.[0]);
   const [over, setOver] = useState(false);
   const [typedName, setTypedName] = useState("");
-  const [save, setSave] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [save, setSave] = useState<"idle" | "saving" | "saved" | "error">(
+    "idle",
+  );
   // Cambia al reiniciar o salir: una respuesta tardía no marca la partida siguiente.
   const runRef = useRef(0);
   const name = normalizePlayer(sessionUser?.name ?? typedName);
@@ -71,7 +81,9 @@ export default function GamePlayer({ game }: { game: Game }) {
   const handleSave = async () => {
     const run = runRef.current;
     setSave("saving");
-    const { error } = await createClient().from("scores").insert({ game_id: game.id, player: name, score });
+    const { error } = await createClient()
+      .from("scores")
+      .insert({ game_id: game.id, player: name, score });
     if (run === runRef.current) setSave(error ? "error" : "saved");
   };
 
@@ -103,6 +115,26 @@ export default function GamePlayer({ game }: { game: Game }) {
           )}
         </div>
         <div className="hud-actions">
+          {skins && (
+            <select
+              className="btn skin-select"
+              aria-label="Tema"
+              value={skin}
+              onChange={(e) => {
+                setSkin(e.target.value as SkinId);
+                // Los motores ignoran las teclas que llegan de un select: devuelve el teclado al juego.
+                // Espera un turno porque la lista, al cerrarse, le devuelve el foco.
+                const select = e.target;
+                setTimeout(() => select.blur());
+              }}
+            >
+              {skins.map((id) => (
+                <option key={id} value={id}>
+                  {SKIN_NAMES[id]}
+                </option>
+              ))}
+            </select>
+          )}
           {ENGINES[game.id]?.sound && (
             <button className="btn" onClick={() => setMuted(!muted)}>
               {muted ? "ACTIVAR SONIDO" : "SILENCIAR"}
@@ -114,7 +146,10 @@ export default function GamePlayer({ game }: { game: Game }) {
           <button className="btn magenta" onClick={finish}>
             FIN
           </button>
-          <button className="btn ghost" onClick={() => router.push(`/games/${game.id}`)}>
+          <button
+            className="btn ghost"
+            onClick={() => router.push(`/games/${game.id}`)}
+          >
             SALIR
           </button>
         </div>
@@ -123,7 +158,13 @@ export default function GamePlayer({ game }: { game: Game }) {
       <div className="crt">
         <div className="crt-screen">
           {hasEngine ? (
-            <GameCanvas gameId={game.id} engineRef={engineRef} muted={muted} onStateChange={setEngineState} />
+            <GameCanvas
+              gameId={game.id}
+              engineRef={engineRef}
+              muted={muted}
+              skin={skin}
+              onStateChange={setEngineState}
+            />
           ) : (
             <div className="game-arena">
               <div className="grid-floor"></div>
@@ -134,30 +175,47 @@ export default function GamePlayer({ game }: { game: Game }) {
             </div>
           )}
           {paused && (
-            <div className="crt-content" style={{ background: "rgba(0,0,0,0.6)", zIndex: 5 }}>
+            <div
+              className="crt-content"
+              style={{ background: "rgba(0,0,0,0.6)", zIndex: 5 }}
+            >
               <div>
                 <div className="pixel neon-yellow" style={{ fontSize: 22 }}>
                   EN PAUSA
                 </div>
-                <div className="mono" style={{ fontSize: 11, color: "var(--ink-dim)", marginTop: 10, letterSpacing: "0.16em" }}>
+                <div
+                  className="mono"
+                  style={{
+                    fontSize: 11,
+                    color: "var(--ink-dim)",
+                    marginTop: 10,
+                    letterSpacing: "0.16em",
+                  }}
+                >
                   PULSA REANUDAR PARA CONTINUAR
                 </div>
                 {levels > 0 && (
-                  <div className="level-select" role="group" aria-labelledby="level-select-label">
+                  <div
+                    className="level-select"
+                    role="group"
+                    aria-labelledby="level-select-label"
+                  >
                     <div id="level-select-label" className="mono">
                       SALTAR DE NIVEL · PUNTOS A 0
                     </div>
-                    {Array.from({ length: levels }, (_, i) => i + 1).map((n) => (
-                      <button
-                        key={n}
-                        className={`chip ${n === engineState?.level ? "active" : ""}`}
-                        aria-label={`Nivel ${n}`}
-                        aria-current={n === engineState?.level || undefined}
-                        onClick={() => goToLevel(n)}
-                      >
-                        {n}
-                      </button>
-                    ))}
+                    {Array.from({ length: levels }, (_, i) => i + 1).map(
+                      (n) => (
+                        <button
+                          key={n}
+                          className={`chip ${n === engineState?.level ? "active" : ""}`}
+                          aria-label={`Nivel ${n}`}
+                          aria-current={n === engineState?.level || undefined}
+                          onClick={() => goToLevel(n)}
+                        >
+                          {n}
+                        </button>
+                      ),
+                    )}
                   </div>
                 )}
               </div>
@@ -179,7 +237,9 @@ export default function GamePlayer({ game }: { game: Game }) {
             <div className="final">{score.toLocaleString("es-ES")}</div>
             {game.playable &&
               (save === "saved" ? (
-                <div className="toast-saved" role="status">▸ PUNTUACIÓN GUARDADA_</div>
+                <div className="toast-saved" role="status">
+                  ▸ PUNTUACIÓN GUARDADA_
+                </div>
               ) : (
                 <>
                   <div className="input-row">
@@ -188,18 +248,27 @@ export default function GamePlayer({ game }: { game: Game }) {
                     ) : (
                       <input
                         value={typedName}
-                        onChange={(e) => setTypedName(e.target.value.toUpperCase().slice(0, 10))}
+                        onChange={(e) =>
+                          setTypedName(
+                            e.target.value.toUpperCase().slice(0, 10),
+                          )
+                        }
                         placeholder="TUS INICIALES"
                         aria-label="Tus iniciales"
                       />
                     )}
-                    <button className="btn yellow" onClick={handleSave} disabled={!name || save === "saving"}>
+                    <button
+                      className="btn yellow"
+                      onClick={handleSave}
+                      disabled={!name || save === "saving"}
+                    >
                       {save === "saving" ? "GUARDANDO…" : "GUARDAR PUNTUACIÓN"}
                     </button>
                   </div>
                   {save === "error" && (
                     <p className="save-error" role="alert">
-                      No se pudo guardar. Revisa tu conexión y vuelve a intentarlo.
+                      No se pudo guardar. Revisa tu conexión y vuelve a
+                      intentarlo.
                     </p>
                   )}
                 </>
@@ -208,7 +277,10 @@ export default function GamePlayer({ game }: { game: Game }) {
               <button className="btn" onClick={restart}>
                 JUGAR DE NUEVO
               </button>
-              <button className="btn magenta" onClick={() => router.push("/games")}>
+              <button
+                className="btn magenta"
+                onClick={() => router.push("/games")}
+              >
                 VOLVER AL VAULT
               </button>
             </div>

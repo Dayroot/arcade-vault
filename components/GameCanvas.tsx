@@ -1,23 +1,32 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
-import { ENGINES, type GameEngine, type GameState } from "@/lib/games";
+import {
+  ENGINES,
+  type GameEngine,
+  type GameState,
+  type SkinId,
+} from "@/lib/games";
 
 export default function GameCanvas({
   gameId,
   engineRef,
   muted,
+  skin,
   onStateChange,
 }: {
   gameId: string;
   engineRef: RefObject<GameEngine | null>;
   muted: boolean;
+  skin?: SkinId;
   onStateChange: (state: GameState) => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const engine = ENGINES[gameId].create(canvasRef.current!, { onStateChange });
+    const engine = ENGINES[gameId].create(canvasRef.current!, {
+      onStateChange,
+    });
     engineRef.current = engine;
     return () => {
       engine.destroy();
@@ -29,6 +38,10 @@ export default function GameCanvas({
   useEffect(() => {
     engineRef.current?.setMuted?.(muted);
   }, [gameId, engineRef, onStateChange, muted]);
+
+  useEffect(() => {
+    if (skin) engineRef.current?.setSkin?.(skin);
+  }, [gameId, engineRef, onStateChange, skin]);
 
   return (
     <canvas
