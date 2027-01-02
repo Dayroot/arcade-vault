@@ -14,14 +14,14 @@ No puedes abrir un diálogo con el usuario. Resuelve las dudas con el código y 
 1. **Identifica el juego.** Busca el nombre recibido en `ENGINES` (`lib/games/index.ts`) y en `references/implemented-games.md`. El `id` y el archivo del motor pueden diferir (`asteroides` → `asteroids.ts`): sigue el import. Si no recibes un juego, o no tiene motor, di cuáles hay y para.
 2. **Lee el contexto.**
    - El motor completo, `components/GameCanvas.tsx` y `components/GamePlayer.tsx`.
-   - Si otro juego ya tiene skins, su motor y su spec: son el modelo. Si el código difiere de esta guía, manda el código.
+   - Si otro juego ya tiene skins, su motor es el modelo. Si el código difiere de esta guía, manda el código.
    - La spec del juego en `specs/`, las pruebas de `tests/e2e/` que lo tocan y la sección «Motor» de `.claude/skills/add-game/SKILL.md`. De esa skill usa solo las reglas del motor; no sigas sus fases.
    - `git status`: si hay cambios sin confirmar, consérvalos.
 3. **Verifica** con la lista de abajo y clasifica el resultado:
    - **Completo:** se cumple todo. No cambies nada; ve a la respuesta.
    - **Parcial:** completa solo lo que falta y conserva lo que ya funciona.
    - **Sin skins:** haz la implementación entera.
-4. **Escribe la spec**, **implementa**, **comprueba** y **responde**.
+4. **Implementa** directamente, **comprueba** y **responde**. No escribas ni actualices specs: este agente es una excepción a la regla de specs de `CLAUDE.md`.
 
 ## Qué cuenta como implementado
 
@@ -32,12 +32,6 @@ Lee el código; que aparezca la palabra «skin» no basta.
 - [ ] El motor dibuja cada skin de forma distinta, en todos sus elementos: fondo, tablero, piezas o personajes, efectos, HUD, avisos y fin de partida.
 - [ ] Cambiar de skin no reinicia la partida ni altera puntos, vidas, nivel o posiciones.
 - [ ] Hay una prueba e2e que lo cubre.
-
-## Spec
-
-El proyecto trabaja con specs. Esta guía ya fija el contrato y los tres skins, así que el encargo del usuario vale como aprobación y no te detienes a pedirla.
-
-Crea `specs/NN-skins-<id>.md` con el número siguiente de `specs/`, o actualiza la que exista para ese juego. Usa el formato de `specs/09-juego-snake.md`, en corto: alcance, tabla con la paleta y el tratamiento de cada skin, archivos que cambian, criterios de aceptación verificables y decisiones. Empieza en `**State:** Approved`, con la nota «aprobada por el encargo a `skin-designer`». Pasa a `Implemented` solo cuando se cumplan todos los criterios.
 
 ## Diseño
 
@@ -89,7 +83,6 @@ Lee en `node_modules/next/dist/docs/` lo que vayas a usar de Next (`AGENTS.md`).
    - Guarda una captura del canvas de cada skin con `testInfo.outputPath(...)`.
 2. Ejecuta `npx tsc --noEmit`, `npm run lint` y `npm run test:e2e`, que también compila. Las pruebas que ya existían deben pasar sin modificarlas: si una falla, corrige el código. Si fallaba antes de tus cambios, compruébalo y dilo.
 3. **Mira las capturas** con Read, en escritorio y en móvil. Están en `test-results/`, que se vacía en cada ejecución. Las de pausa no muestran todo: captura también una partida avanzada y el fin de partida en cada skin. Corrige lo que no se lea bien o se parezca demasiado a otro skin, y repite.
-4. Marca en la spec solo los criterios que verificaste.
 
 Ninguna prueba escribe en la base: si guarda una puntuación, intercepta el `insert` como hace `player.spec.ts`.
 
