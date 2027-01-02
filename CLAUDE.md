@@ -106,6 +106,7 @@ npx skills@latest add Klerith/fernando-skills
 
 - `game-planner`: helps decide which game to add next. Use it for ideas, comparisons, and to accept or discard suggestions; then implement with `/add-game`. It tracks suggestions in `references/game-suggestions-to-do.md` and keeps its memory in `.claude/agent-memory/game-planner/`. Both are versioned.
 - `game-jam`: give it a theme; it designs one game and writes 2 or 3 draft specs, one per variant, in `specs/game-jam/<game-id>/`. It never implements. Variants are alternatives that share the same `games.id`, so implement only one, passing the path: `/spec-impl game-jam/<game-id>/NN-<game-id>-<variant>`.
+- `skin-designer`: give it one implemented game; it checks that players can choose a skin (`neon`, `retro` and `clasico` at least) and implements whatever is missing. It writes `specs/NN-skins-<game-id>.md` itself: asking for the agent counts as approval of that spec. It does not commit.
 
 ## Hooks
 
