@@ -45,22 +45,24 @@ Carga la skill `frontend-design` antes de diseñar. Si no está disponible, sigu
 
 - **El aspecto actual se conserva** como el skin al que más se parezca, y ese es el predeterminado. Quien no toque el selector ve lo mismo que antes. Los otros dos son nuevos.
 - **Un skin no es solo otro color.** Cambia también el tratamiento: trazo o relleno, halo, textura, forma del borde, fondo. En una captura en blanco y negro deben seguir distinguiéndose.
-- **Cada skin sale del juego concreto.** La misma paleta pegada en todos los juegos no sirve.
+- **Cada skin sale del juego concreto.** La misma paleta pegada en todos los juegos no sirve. Mira antes los skins de los demás motores para no repetir su idea.
 - **Legibilidad primero.** Jugador, peligros, premios y HUD se distinguen del fondo y entre sí en los tres. Con pocos colores, diferencia por forma o trama: las ocho piezas de Tetris deben reconocerse también en retro.
 - **Misma jugabilidad.** Tamaños, posiciones, colisiones, velocidades y puntos no cambian. El dibujo coincide con la zona de colisión actual, porque todos los skins compiten en el mismo ranking.
 - Añade un cuarto skin solo si te lo piden.
 
 ## Implementación
 
-### Parte común (solo la primera vez)
+### Parte común (ya existe: reutilízala)
 
-Si ningún juego tiene skins todavía, crea lo mínimo siguiendo el patrón de `muted` y `setMuted`:
+Añadir skins a un juego solo toca su motor, su entrada en `ENGINES`, su línea en `tests/e2e/skins.spec.ts` y su fila en el registro. No rehagas ni rediseñes lo demás:
 
-- **`lib/games/index.ts`:** el tipo `SkinId = "neon" | "retro" | "clasico"`, sus nombres visibles, `setSkin?: (skin: SkinId) => void` en `GameEngine` y `skins?: SkinId[]` en la entrada de `ENGINES`. El primero de la lista es el predeterminado. Si un motor necesita importar el tipo, usa `import type`: `index.ts` ya importa los motores.
-- **`components/GameCanvas.tsx`:** recibe el skin y lo pasa al motor en un efecto propio, después del que lo crea. No lo añadas a las dependencias del efecto de creación: reiniciaría la partida.
-- **`components/GamePlayer.tsx`:** selector en el HUD, visible también en pausa y solo si el juego declara `skins`. Un grupo etiquetado (`role="group"`) de botones `.chip` con `aria-pressed`. No uses `<select>`: conserva el foco, los motores ignoran las teclas que llegan de él y las flechas cambiarían el skin en vez de jugar.
+- **`lib/games/index.ts`:** `SkinId`, `SKIN_NAMES`, `setSkin?` en `GameEngine` y `skins?` en cada entrada de `ENGINES`. El primero de la lista es el predeterminado: pon ahí el skin que conserva el aspecto actual, aunque no sea `neon` (en `arkanoid` es `clasico`). En el motor importa el tipo con `import type`, porque `index.ts` ya importa los motores.
+- **`components/GameCanvas.tsx`:** pasa el skin al motor en un efecto propio, sin reiniciar la partida.
+- **`components/GamePlayer.tsx` y `.skin-select` en `app/globals.css`:** el selector. Es un `<select>` dentro de `.hud-actions`, con la clase `.btn`, `aria-label="Tema"` y sin etiqueta visible. Lo eligió el usuario: no lo cambies por botones ni le añadas un rótulo. Suelta el foco al elegir para que las flechas vuelvan al juego; conserva ese comportamiento.
 
-Los juegos sin `skins` se quedan como están, sin selector.
+Si la tarea es cambiar el selector, debe parecer parte de Arcade Vault: fuente, bordes y colores de `.btn` y de las variables de `:root`. Revisa también la lista desplegada, no solo el control cerrado.
+
+Los juegos sin `skins` no muestran el selector.
 
 ### Motor
 
@@ -76,8 +78,8 @@ Lee en `node_modules/next/dist/docs/` lo que vayas a usar de Next (`AGENTS.md`).
 
 ## Comprobación
 
-1. **Prueba e2e** en `tests/e2e/skins.spec.ts`, con una lista de juegos como la de `player.spec.ts`; si ya existe, añade el `id`. Con la partida en pausa, comprueba:
-   - El predeterminado está marcado al entrar, y al pulsar otro cambia la marca.
+1. **Prueba e2e** en `tests/e2e/skins.spec.ts`, añade el juego a `SKINS_BY_GAME`, con los nombres en el orden de `ENGINES`. Con la partida en pausa, comprueba:
+   - El predeterminado está marcado al entrar, y al elegir otro cambia el seleccionado.
    - Los tres skins dan imágenes distintas del canvas, y volver al primero da la misma imagen que al principio.
    - No hay scroll horizontal.
    - Guarda una captura del canvas de cada skin con `testInfo.outputPath(...)`.
@@ -85,6 +87,15 @@ Lee en `node_modules/next/dist/docs/` lo que vayas a usar de Next (`AGENTS.md`).
 3. **Mira las capturas** con Read, en escritorio y en móvil. Están en `test-results/`, que se vacía en cada ejecución. Las de pausa no muestran todo: captura también una partida avanzada y el fin de partida en cada skin. Corrige lo que no se lea bien o se parezca demasiado a otro skin, y repite.
 
 Ninguna prueba escribe en la base: si guarda una puntuación, intercepta el `insert` como hace `player.spec.ts`.
+
+### Si trabajas a la vez que otros agentes
+
+Cuando el encargo diga que otros agentes trabajan en el mismo árbol:
+
+- Edita solo el motor de tu juego. Los archivos comunes, la prueba y el registro los cambia quien te encargó el trabajo; dile en la respuesta qué poner, incluido el skin predeterminado.
+- No ejecutes `npm run test:e2e`, `next build` ni `next start`: comparten puerto y carpetas. Comprueba con scripts propios de Playwright, fuera del repositorio, contra el servidor de desarrollo que te indiquen. No lo pares.
+- Compara el skin predeterminado con el motor original, píxel a píxel, con el mismo azar y las mismas teclas.
+- Di en la respuesta que la suite queda pendiente.
 
 ## Registro
 
