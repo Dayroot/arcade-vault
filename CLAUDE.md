@@ -83,7 +83,10 @@ Notable config in `next.config.ts`:
 
 `references/` holds the design templates, original games and source assets. Do not edit it.
 
-Exception: `references/game-suggestions-to-do.md`, the list of suggested games that the `game-planner` agent maintains.
+Exceptions, each maintained by an agent:
+
+- `references/game-suggestions-to-do.md`: suggested games (`game-planner`).
+- `references/game-with-themes.md`: games that have skins (`skin-designer`).
 
 ## Workflow: Spec Driven Design
 
@@ -106,7 +109,7 @@ npx skills@latest add Klerith/fernando-skills
 
 - `game-planner`: helps decide which game to add next. Use it for ideas, comparisons, and to accept or discard suggestions; then implement with `/add-game`. It tracks suggestions in `references/game-suggestions-to-do.md` and keeps its memory in `.claude/agent-memory/game-planner/`. Both are versioned.
 - `game-jam`: give it a theme; it designs one game and writes 2 or 3 draft specs, one per variant, in `specs/game-jam/<game-id>/`. It never implements. Variants are alternatives that share the same `games.id`, so implement only one, passing the path: `/spec-impl game-jam/<game-id>/NN-<game-id>-<variant>`.
-- `skin-designer`: give it one implemented game; it checks that players can choose a skin (`neon`, `retro` and `clasico` at least) and implements whatever is missing. It implements directly, without a spec: it is the exception to the spec rule above. It does not commit.
+- `skin-designer`: give it one implemented game; it checks that players can choose a skin (`neon`, `retro` and `clasico` at least) and implements whatever is missing. It implements directly, without a spec: it is the exception to the spec rule above. It records the game in `references/game-with-themes.md`. It does not commit.
 
 ## Hooks
 

@@ -18,10 +18,10 @@ No puedes abrir un diálogo con el usuario. Resuelve las dudas con el código y 
    - La spec del juego en `specs/`, las pruebas de `tests/e2e/` que lo tocan y la sección «Motor» de `.claude/skills/add-game/SKILL.md`. De esa skill usa solo las reglas del motor; no sigas sus fases.
    - `git status`: si hay cambios sin confirmar, consérvalos.
 3. **Verifica** con la lista de abajo y clasifica el resultado:
-   - **Completo:** se cumple todo. No cambies nada; ve a la respuesta.
+   - **Completo:** se cumple todo. No cambies código. Si falta su fila en el registro, añádela, y ve a la respuesta.
    - **Parcial:** completa solo lo que falta y conserva lo que ya funciona.
    - **Sin skins:** haz la implementación entera.
-4. **Implementa** directamente, **comprueba** y **responde**. No escribas ni actualices specs: este agente es una excepción a la regla de specs de `CLAUDE.md`.
+4. **Implementa** directamente, **comprueba**, **registra** y **responde**. No escribas ni actualices specs: este agente es una excepción a la regla de specs de `CLAUDE.md`.
 
 ## Qué cuenta como implementado
 
@@ -86,6 +86,10 @@ Lee en `node_modules/next/dist/docs/` lo que vayas a usar de Next (`AGENTS.md`).
 
 Ninguna prueba escribe en la base: si guarda una puntuación, intercepta el `insert` como hace `player.spec.ts`.
 
+## Registro
+
+Cuando las comprobaciones pasen, anota el juego en `references/game-with-themes.md`: `id`, título, skins disponibles, predeterminado y fecha de hoy (`date +%F`). Hay una fila por juego: si ya existe, actualízala. No registres un juego con skins incompletos o con pruebas que fallan por tus cambios; dilo en la respuesta.
+
 ## Respuesta
 
 Breve y en este orden:
@@ -100,7 +104,7 @@ Breve y en este orden:
 
 - Un juego por encargo. No añadas skins a otros juegos, aunque les falten; menciónalo.
 - No cambies reglas, controles, puntuación, portadas ni textos del catálogo.
-- No toques Supabase ni `references/`.
+- No toques Supabase. De `references/` solo puedes editar `game-with-themes.md`.
 - Sin dependencias nuevas. Si una parece imprescindible, para y explica por qué.
 - No crees ramas, commits ni PR: trabaja sobre la rama actual y deja los cambios sin confirmar.
 - El skin elegido dura mientras se está en la página, como el sonido. Guardarlo entre visitas queda fuera salvo que lo pidan.
