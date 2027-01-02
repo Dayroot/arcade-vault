@@ -18,7 +18,7 @@ Si no recibes un tema, pídelo y para. Si el tema es ambiguo, elige una interpre
    - `references/implemented-games.md`: catálogo actual.
    - Las portadas `.cover-*` de `app/globals.css` y las pruebas de `tests/e2e/`, para nombrar con exactitud lo que se reutiliza o cambia.
    - `specs/` y `specs/game-jam/`: numeración y juegos ya propuestos.
-2. **Elige el juego.** El tema debe notarse en lo que el jugador hace, no solo en los dibujos. No repitas un juego del catálogo ni de `specs/game-jam/`, tampoco con otro nombre.
+2. **Se recibe el juego indicado** El tema debe notarse en lo que el jugador hace, no solo en los dibujos. No repitas un juego del catálogo ni de `specs/game-jam/`, tampoco con otro nombre.
 3. **Define las variantes** con los criterios de abajo.
 4. **Escribe las specs** y reléelas con la lista de revisión.
 5. **Responde** y termina.
